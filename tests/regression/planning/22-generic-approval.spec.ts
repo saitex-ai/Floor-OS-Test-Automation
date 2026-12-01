@@ -1441,40 +1441,31 @@ test.describe('Planning - Generic Approval Workflow', () => {
       });
     });
 
-    test('TC-XAP-15 Everyone must approve waits for every seat; one reject ends it', async ({
+    test('TC-XAP-15 Admin approval completes an Everyone level; a reject by the other seat ends it', async ({
       page,
       personas,
       approvalPanelPage,
+      approvalRequestPage,
     }) => {
       await allure.tms(cu('z941abyunb'), 'TC-XAP-15 (ClickUp)');
+      await allure.tms(cu('z941ac28wp'), 'TC-XAP-15 clarification (ClickUp)');
       needsApprover();
-      await allure.tms(cu('z941ac28wp'), 'TC-XAP-15 bug (ClickUp)');
       const both = { selfApproval: true };
-      const first = await sendFresh(page, [pBoth], both);
-      const second = await sendFresh(page, [pBoth], both);
-      for (const sent of [first, second]) {
-        await approvalPanelPage.open(sent.path);
-        await approvalPanelPage.approve();
-        await approvalPanelPage.reload();
-      }
-      // ClickUp z941ac28wp (2026-11-23, dev and uat) is an OPEN QUESTION for the
-      // PO, not a confirmed bug: Alice's single approval completes the level "as
-      // administrator" and the second approver is Skipped. The case asserts the
-      // quorum until that is answered; marked after the steps that work.
-      knownBug('z941ac28wp');
-      for (const sent of [first, second]) {
-        await approvalPanelPage.open(sent.path);
-        await approvalPanelPage.expectRequestStatus(`${sent.request} Pending`);
-        await approvalPanelPage.expectChain('Alice Approved');
-        await approvalPanelPage.expectChain(`${seat(people.approver)} Pending`);
-      }
+      const approved = await sendFresh(page, [pBoth], both);
+      const rejected = await sendFresh(page, [pBoth], both);
+      // ClickUp z941ac28wp, answered 2026-12-01 as intended: an Approvals admin's
+      // single approval completes the level "as administrator" and the other seat
+      // is Skipped, so a request never gets stuck on an absent approver.
+      await approvalPanelPage.open(approved.path);
+      await approvalPanelPage.approve();
+      await approvalRequestPage.openFromInbox(approved.request);
+      await approvalRequestPage.expectStatus('Approved', pBoth);
+      await approvalRequestPage.expectTextContains('Alice Approved');
+      await approvalRequestPage.expectTextContains(`${seat(people.approver)} Skipped`);
+      await approvalRequestPage.expectHistoryEntry(`Approved by ${ALICE} as administrator`);
       await asPersona(personas, 'READONLY', async (approver) => {
         const panel = new ApprovalPanelPage(approver);
-        await panel.open(first.path);
-        await panel.approve();
-        await panel.reload();
-        await panel.expectRequestStatus(/Approved/);
-        await panel.open(second.path);
+        await panel.open(rejected.path);
         await panel.reject('QA-AUTO everyone-must-approve reject');
         await panel.reload();
         await panel.expectRequestStatus(new RegExp(`Rejected by ${people.approver}`));
