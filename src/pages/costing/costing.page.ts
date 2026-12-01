@@ -16,11 +16,6 @@ export const COSTING_SCREENS = {
     path: '/company-costing-setup',
     heading: 'Company Costing Setup',
   },
-  overheadWashConfig: {
-    nav: 'Overhead & Wash Config',
-    path: '/overhead-wash-config',
-    heading: 'Overhead & Wash Config',
-  },
   costingRequests: { nav: 'Costing', path: '/costing-requests', heading: 'Costing' },
   fabricYieldRequests: {
     nav: 'Fabric Yield Requests',
