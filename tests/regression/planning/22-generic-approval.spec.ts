@@ -406,11 +406,10 @@ test.describe('Planning - Generic Approval Workflow', () => {
       await approvalPoliciesPage.open();
       await approvalPoliciesPage.expectLoaded();
       await approvalPoliciesPage.openNew();
-      expect(await approvalPolicyFormPage.approverSourceOptions()).toEqual([
-        'A permission',
-        'A group',
-        'Users',
-      ]);
+      // A subset, not the exact list: the 2026-12-01 uat build adds "A resolver".
+      expect(await approvalPolicyFormPage.approverSourceOptions()).toEqual(
+        expect.arrayContaining(['A permission', 'A group', 'Users']),
+      );
       await test.step('A permission: roles with their descriptions', async () => {
         await approvalPolicyFormPage.expectWhoPlaceholder('Select a permission…');
         const roles = await approvalPolicyFormPage.whoSuggestions();
