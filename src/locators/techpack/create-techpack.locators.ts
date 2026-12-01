@@ -113,6 +113,8 @@ export class CreateTechpackLocators {
   readonly browseAllSearchInput: Locator;
   /** Options of the most recently opened picker. */
   readonly openPickerOptions: Locator;
+  /** An open picker's empty state, e.g. "No seasons match." (dev, 2026-12-01). */
+  readonly openPickerEmptyText: Locator;
 
   constructor(private readonly page: Page) {
     this.landingHeading = page.getByRole('heading', { name: 'Dashboard', level: 1 });
@@ -195,6 +197,10 @@ export class CreateTechpackLocators {
       .filter({ has: page.getByRole('cell') });
     this.browseAllSearchInput = this.browseAllDialog.getByRole('textbox').first();
     this.openPickerOptions = page.getByRole('listbox').last().getByRole('option');
+    this.openPickerEmptyText = page
+      .getByRole('listbox')
+      .last()
+      .getByText(/^No .+ match\.$/);
     this.rawJsonErrorToast = page
       .locator('[data-sonner-toast]')
       .filter({ hasText: 'instancePath' });
