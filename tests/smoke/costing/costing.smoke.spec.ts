@@ -4,12 +4,16 @@ import { authFile } from '../../../src/fixtures/auth-setup';
 import { CostingPage } from '../../../src/pages/costing/costing.page';
 
 /**
- * Costing — Smoke suite. 13 checks across Costing's own screens, in the
- * order of the costing flow: setup (Company Costing Setup, Overhead &
- * Wash Config) → request (Costing list, New Request, Excel import) → cost
- * sheet → fabric (Fabric Yield / Fabric Cost Requests) → Approvals →
- * Costing Report. Picked from the Costing regression test cases and
- * checked live on dev on 2026-11-10.
+ * Costing — Smoke suite. 12 checks across Costing's own screens, in the
+ * order of the costing flow: setup (Company Costing Setup) → request
+ * (Costing list, New Request, Excel import) → cost sheet → fabric (Fabric
+ * Yield / Fabric Cost Requests) → Approvals → Costing Report. Picked from
+ * the Costing regression test cases and checked live on dev on 2026-11-10.
+ *
+ * SM-COST-04 (Overhead & Wash Config) was dropped on 2026-12-01: dev's
+ * 2026-11-25 build hides that screen and the wizard's Overhead & Rates and
+ * Wash Types & Cost steps (CU-z941ac29ek). The other IDs are kept as they
+ * are so they still match the ClickUp test cases.
  *
  * Quotation Template and Quotations are left out on purpose: the
  * quotation flow has its own suite and owner, as do Techpack and BOM.
@@ -67,7 +71,7 @@ test.describe('Costing Smoke', () => {
       await expect(s.selectCompanyHeading).toBeVisible();
       await expect(s.selectCompanyPicker).toBeVisible();
       await expect(s.setupContinueButton).toBeDisabled();
-      await expect(s.lockedSetupSteps).toHaveCount(4);
+      await expect(s.lockedSetupSteps).toHaveCount(2);
       for (const step of await s.lockedSetupSteps.all()) {
         await expect(step).toBeDisabled();
       }
@@ -83,13 +87,6 @@ test.describe('Costing Smoke', () => {
       // Leave without creating anything.
       await s.cancelSetupButton.click();
       await expect(page).toHaveURL(/\/costing\/company-costing-setup$/);
-    });
-
-    test('SM-COST-04: Overhead & Wash Config lists the fields with an Add Field action', async () => {
-      const s = costingPage.screens;
-      await costingPage.openScreen('overheadWashConfig');
-      await costingPage.expectRows();
-      await expect(s.addFieldButton).toBeVisible();
     });
   });
 

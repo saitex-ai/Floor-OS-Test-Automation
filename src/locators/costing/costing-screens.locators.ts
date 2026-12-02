@@ -23,12 +23,13 @@ export class CostingScreensLocators {
   /** Appears once a company is picked, already at 2 decimals (dev 2026-11-24). */
   readonly decimalPositionPicker: Locator;
   readonly setupContinueButton: Locator;
-  /** Wizard steps 2–5, locked until a company is picked. */
+  /**
+   * Wizard steps after Company Identity, locked until a company is picked.
+   * Since dev's 2026-11-25 build only SLA Configuration and Preview remain:
+   * Overhead & Rates and Wash Types & Cost are hidden (CU-z941ac29ek).
+   */
   readonly lockedSetupSteps: Locator;
   readonly cancelSetupButton: Locator;
-
-  // Overhead & Wash Config (/costing/overhead-wash-config)
-  readonly addFieldButton: Locator;
 
   // Costing list (/costing/costing-requests)
   readonly allTab: Locator;
@@ -95,11 +96,9 @@ export class CostingScreensLocators {
     });
     this.setupContinueButton = page.getByRole('button', { name: 'Continue', exact: true });
     this.lockedSetupSteps = page.getByRole('list', { name: 'Steps' }).getByRole('button', {
-      name: /^(Overhead & Rates|Wash Types & Cost|SLA Configuration|Preview)/,
+      name: /^(SLA Configuration|Preview)/,
     });
     this.cancelSetupButton = page.getByRole('button', { name: 'Cancel setup' });
-
-    this.addFieldButton = page.getByRole('button', { name: 'Add Field' });
 
     this.allTab = page.getByRole('tab', { name: /^All\s*\d/ });
     this.unassignedTab = page.getByRole('tab', { name: /^Unassigned\s*\d/ });
