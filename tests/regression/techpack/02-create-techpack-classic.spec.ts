@@ -80,9 +80,6 @@ const optionCode = (option: string): string =>
 /** The last line of every master-data option (Classic TC:27): the statuses seen on uat and dev, 2026-10-30. */
 const MASTER_DATA_STATUS = /^(Approved|Draft|Rejected)$/;
 
-/** Style / Fabric / Wash / Product Type "Add new value" Code limit (Classic TC:31). */
-const TECHPACK_ATTRIBUTE_CODE_MAX = 20;
-
 /** Records every non-GET API call the page makes from now on, for cases that must save nothing. */
 const watchWrites = (page: Page): string[] => {
   const writes: string[] = [];
@@ -154,8 +151,8 @@ test.describe('Techpack - New Techpack (Classic)', () => {
       expect(total).toBe(7);
     });
 
-    await test.step('Pick a Style too', async () => {
-      await createTechpackPage.selectFirstAvailableOption('Style*');
+    await test.step('Pick a Customer too', async () => {
+      await createTechpackPage.selectFirstAvailableOption('Customer*');
     });
 
     await test.step('Counter reads 2 of 7', async () => {
@@ -563,6 +560,9 @@ test.describe('Techpack - New Techpack (Classic)', () => {
     createTechpackPage,
   }) => {
     await createTechpackPage.openFromTechpacksList();
+    // Style, Fabric and Wash stay disabled until a Customer is picked, and some customers
+    // have none of them (dev, 2026-12-01).
+    await createTechpackPage.selectUsableCustomer(['Style*', 'Fabric*', 'Wash*']);
     for (const label of [
       'Techpack Type*',
       'Style*',
@@ -590,14 +590,18 @@ test.describe('Techpack - New Techpack (Classic)', () => {
     createTechpackPage,
   }) => {
     await createTechpackPage.openFromTechpacksList();
+    // Style stays disabled until a Customer is picked, and some customers have no styles
+    // (dev, 2026-12-01).
+    await createTechpackPage.selectUsableCustomer(['Style*']);
 
     const styleId =
-      await test.step('Style › Browse all in table › search a style id › click its row', async () =>
-        createTechpackPage.pickFromBrowseAll('Style*', 'Item Attribute Value ID'));
+      await test.step('Style › Browse all in table › search a style code › click its row', async () =>
+        // "Code" since dev's 2026-12-01 build; uat still shows "Item Attribute Value ID".
+        createTechpackPage.pickFromBrowseAll('Style*', /^(Code|Item Attribute Value ID)$/));
 
-    await test.step('Style shows it and the counter reads 1 of 7', async () => {
+    await test.step('Style shows it and the counter reads 2 of 7 (Customer + Style)', async () => {
       expect(await createTechpackPage.fieldValue('Style*')).toContain(styleId);
-      expect(await createTechpackPage.fieldsFilledCount()).toEqual({ filled: 1, total: 7 });
+      expect(await createTechpackPage.fieldsFilledCount()).toEqual({ filled: 2, total: 7 });
     });
   });
 
@@ -620,11 +624,17 @@ test.describe('Techpack - New Techpack (Classic)', () => {
     createTechpackPage,
   }) => {
     await createTechpackPage.openFromTechpacksList();
+    // Style, Fabric and Wash stay disabled until a Customer is picked, and some customers
+    // have none of them (dev, 2026-12-01).
+    await createTechpackPage.selectUsableCustomer(['Style*', 'Fabric*', 'Wash*']);
+    // Season offers "Add new value" too since the 2026-12-01 build (intended, confirmed by
+    // the user).
     for (const label of [
       'Techpack Type*',
       'Style*',
       'Customer*',
       'Fabric*',
+      'Season*',
       'Wash*',
       'Product Type*',
     ]) {
@@ -632,18 +642,21 @@ test.describe('Techpack - New Techpack (Classic)', () => {
         expect(await createTechpackPage.pickerOffersAddNewValue(label)).toBe(true);
       });
     }
-    for (const label of ['Season*', 'Sample Request']) {
+    for (const label of ['Sample Request']) {
       await test.step(`${label}: only "Browse all in table"`, async () => {
         expect(await createTechpackPage.pickerOffersAddNewValue(label)).toBe(false);
       });
     }
   });
 
-  test('TC:31 Verify the Style, Fabric, Wash and Product Type "Add new value" dialogs cap the code at 20 characters', async ({
+  test('TC:31 Verify the Style, Fabric, Wash and Product Type "Add new value" dialogs take a long code', async ({
     createTechpackPage,
     page,
   }) => {
     await createTechpackPage.openFromTechpacksList();
+    // Style, Fabric and Wash stay disabled until a Customer is picked, and some customers
+    // have none of them (dev, 2026-12-01).
+    await createTechpackPage.selectUsableCustomer(['Style*', 'Fabric*', 'Wash*']);
     const writes = watchWrites(page);
     const code25 = `PWTC31${Date.now()}`.padEnd(25, 'X').slice(0, 25);
     const dialogs: [string, string][] = [
@@ -653,9 +666,12 @@ test.describe('Techpack - New Techpack (Classic)', () => {
       ['Product Type*', 'Add product type'],
     ];
     for (const [label, title] of dialogs) {
-      await test.step(`"${title}": a 25-character code is cut to 20 (then Cancel)`, async () => {
-        expect(await createTechpackPage.addNewValueCodeKeptLength(label, title, code25)).toBe(
-          TECHPACK_ATTRIBUTE_CODE_MAX,
+      // The 20-character cap was dropped in dev's 2026-12-01 build (intended, confirmed by the
+      // user); uat still cuts the code to 20. shortcut: either is accepted, expect the full 25
+      // only once uat has the build.
+      await test.step(`"${title}": a 25-character code is kept whole or cut to 20 (then Cancel)`, async () => {
+        expect([20, code25.length]).toContain(
+          await createTechpackPage.addNewValueCodeKeptLength(label, title, code25),
         );
       });
     }

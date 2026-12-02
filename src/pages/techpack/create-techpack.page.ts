@@ -26,6 +26,11 @@ export const TECHPACK_TYPE_CODE_MAX = 20;
  *   data — REQUIRED_COMBOBOX_LABELS below is ordered with Customer before
  *   Season for exactly this reason; don't reorder it, and don't check
  *   Season's options before a Customer has been picked.
+ * - **Since the 2026-12-01 dev build, Style, Fabric and Wash are disabled
+ *   ("Choose a customer first") until a Customer is picked.** So the order
+ *   is Customer → Season → the rest: Season comes straight after Customer
+ *   because the Approved-Season retry can re-pick the Customer, which
+ *   clears the dependent fields.
  * - **Customer + Season + Style + Fabric + Wash is a real uniqueness key
  *   server-side** — confirmed by hitting the "Techpack already exists"
  *   modal for real: "A techpack with this combination of Customer,
@@ -53,14 +58,17 @@ export interface TechpackCreateDetails {
 }
 
 const REQUIRED_COMBOBOX_LABELS = [
+  'Customer*',
+  'Season*',
   'Techpack Type*',
   'Style*',
-  'Customer*',
   'Fabric*',
-  'Season*',
   'Wash*',
   'Product Type*',
 ] as const;
+
+/** The required pickers whose options are filtered by the picked Customer (dev, 2026-12-01). */
+const CUSTOMER_DEPENDENT_LABELS = ['Season*', 'Style*', 'Fabric*', 'Wash*'] as const;
 
 /** How long waitForAutosave() gives the form's pending browser saves. */
 const AUTOSAVE_SETTLE_MS = 2_000;
@@ -202,28 +210,30 @@ export class CreateTechpackPage extends BasePage {
   /** True if a field's combobox offers at least one Approved option (same Season caveat as above). */
   async comboboxHasApprovedOption(labelText: string): Promise<boolean> {
     await this.locators.fieldTrigger(labelText).click();
-    const options = this.page.getByRole('listbox').last().getByRole('option');
-    const gotAnOption = await options
+    const options = this.locators.openPickerOptions;
+    // An empty picker says "No seasons match." at once: don't wait 20 s per Customer retry.
+    await options
       .first()
+      .or(this.locators.openPickerEmptyText)
       .waitFor({ state: 'visible', timeout: 20_000 })
-      .then(() => true)
-      .catch(() => false);
-    const texts = gotAnOption ? await options.allInnerTexts() : [];
+      .catch(() => {});
+    const texts = await options.allInnerTexts();
     await this.page.keyboard.press('Escape');
     await this.expectListboxClosed();
     return texts.some((text) => optionStatus(text) === 'Approved');
   }
 
   async fillDetails(details: TechpackCreateDetails): Promise<void> {
+    // Customer first: Season, Style, Fabric and Wash depend on it (see the file comment).
+    if (details.customer !== undefined)
+      await this.selectComboboxOption('Customer*', details.customer);
+    if (details.season !== undefined) await this.selectComboboxOption('Season*', details.season);
     if (details.techpackType !== undefined)
       await this.selectComboboxOption('Techpack Type*', details.techpackType);
     if (details.style !== undefined) await this.selectComboboxOption('Style*', details.style);
-    if (details.customer !== undefined)
-      await this.selectComboboxOption('Customer*', details.customer);
     if (details.sampleRequest !== undefined)
       await this.selectComboboxOption('Sample Request', details.sampleRequest);
     if (details.fabric !== undefined) await this.selectComboboxOption('Fabric*', details.fabric);
-    if (details.season !== undefined) await this.selectComboboxOption('Season*', details.season);
     if (details.wash !== undefined) await this.selectComboboxOption('Wash*', details.wash);
     if (details.productType !== undefined)
       await this.selectComboboxOption('Product Type*', details.productType);
@@ -244,15 +254,11 @@ export class CreateTechpackPage extends BasePage {
    * any test that needs the create to actually succeed (see
    * selectRandomAvailableOption()'s doc comment on why "first available"
    * reliably collides on repeat runs). Order matters: Customer must be
-   * picked before Season, since Season has no options until a Customer is
-   * selected — REQUIRED_COMBOBOX_LABELS is already ordered for this.
+   * picked before Season, Style, Fabric and Wash, which all depend on it —
+   * REQUIRED_COMBOBOX_LABELS is already ordered for this.
    *
-   * Not every Customer has an Approved Season (confirmed: picking one at
-   * random can land on "0 seasons", or only Draft ones, for that customer —
-   * a Draft Season left Classic TC:7's techpack Draft on dev, 2026-11-10).
-   * When that happens, this re-picks a different random Customer and checks
-   * again, up to 8 tries, rather than failing outright. On 2026-11-11, 15
-   * of dev's first 25 customers and 21 of uat's had an Approved Season.
+   * The Customer is picked with selectUsableCustomer(), so the fields
+   * filled after it always have an Approved option to pick.
    */
   async fillAllRequiredWithRandomAvailable(
     skipLabels: readonly string[] = [],
@@ -260,19 +266,41 @@ export class CreateTechpackPage extends BasePage {
     const picked: Record<string, string> = {};
     for (const label of REQUIRED_COMBOBOX_LABELS) {
       if (skipLabels.includes(label)) continue;
-      if (label === 'Season*') {
-        let hasSeason = await this.comboboxHasApprovedOption('Season*');
-        for (let attempt = 0; !hasSeason && attempt < 8; attempt++) {
-          picked['Customer*'] = await this.selectRandomAvailableOption('Customer*');
-          hasSeason = await this.comboboxHasApprovedOption('Season*');
-        }
-        if (!hasSeason) {
-          throw new Error('Could not find a Customer with an Approved Season after 8 attempts');
-        }
-      }
-      picked[label] = await this.selectRandomAvailableOption(label);
+      picked[label] =
+        label === 'Customer*'
+          ? await this.selectUsableCustomer(
+              CUSTOMER_DEPENDENT_LABELS.filter((l) => !skipLabels.includes(l)),
+            )
+          : await this.selectRandomAvailableOption(label);
     }
     return picked;
+  }
+
+  /**
+   * Picks a random Customer whose `dependents` pickers (Season, Style,
+   * Fabric, Wash: all filtered by Customer) each offer an Approved option,
+   * re-picking up to 20 times. Not every Customer does: on 2026-12-01 only 36
+   * of dev's first 100 had an Approved Season (15 of 25 on 2026-11-11), and
+   * some have no styles at all ("This customer has no brand styles yet").
+   * A Draft value would leave the techpack Draft (Classic TC:7, 2026-11-10).
+   */
+  async selectUsableCustomer(
+    dependents: readonly string[] = CUSTOMER_DEPENDENT_LABELS,
+  ): Promise<string> {
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const customer = await this.selectRandomAvailableOption('Customer*');
+      let usable = true;
+      for (const label of dependents) {
+        if (!(await this.comboboxHasApprovedOption(label))) {
+          usable = false;
+          break;
+        }
+      }
+      if (usable) return customer;
+    }
+    throw new Error(
+      `Could not find a Customer with Approved ${dependents.join(', ')} options after 20 attempts`,
+    );
   }
 
   async uploadTechpackFile(file: {
@@ -534,7 +562,7 @@ export class CreateTechpackPage extends BasePage {
    * row's value in `columnName`, waits until every row left matches, and
    * clicks the first one. Returns the searched value.
    */
-  async pickFromBrowseAll(labelText: string, columnName: string): Promise<string> {
+  async pickFromBrowseAll(labelText: string, columnName: string | RegExp): Promise<string> {
     await this.locators.fieldTrigger(labelText).click();
     await this.locators.browseAllButton.click();
     const dialog = this.locators.browseAllDialog;
@@ -542,8 +570,11 @@ export class CreateTechpackPage extends BasePage {
     const dataRows = this.locators.browseAllDataRows;
     await expect(dataRows.first()).toBeVisible({ timeout: 20_000 });
     const headers = (await dialog.getByRole('columnheader').allInnerTexts()).map((h) => h.trim());
-    const column = headers.indexOf(columnName);
-    if (column < 0) throw new Error(`No "${columnName}" column in ${JSON.stringify(headers)}`);
+    const column = headers.findIndex((h) =>
+      typeof columnName === 'string' ? h === columnName : columnName.test(h),
+    );
+    if (column < 0)
+      throw new Error(`No ${String(columnName)} column in ${JSON.stringify(headers)}`);
     const value = (await dataRows.first().getByRole('cell').nth(column).innerText()).trim();
     await this.locators.browseAllSearchInput.fill(value);
     await expect
