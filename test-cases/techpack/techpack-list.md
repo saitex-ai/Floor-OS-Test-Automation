@@ -409,3 +409,8 @@ Changes that affect every case:
 
 - **TC:10:** on uat a code opens `/techpacks/canvas/{id}`, not `/techpacks/view/{id}` (dev still opens the view). The
   expected result accepts either; the h1 is still the code.
+
+## Update 2026-12-01 — dev build: Filter dialog section toggles
+
+- **TC:11:** each section's title and Show/Hide are one button now ("General Information Hide"); the check reads the
+  Show/Hide at the end of its name.

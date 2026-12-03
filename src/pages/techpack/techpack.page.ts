@@ -191,8 +191,8 @@ export class TechpackPage extends BasePage {
     name: 'General Information' | 'Garment Specifications' | 'System Info',
   ): Promise<void> {
     const toggle = this.locators.filterSectionToggle(name);
-    if ((await toggle.innerText()).trim() === 'Show') await toggle.click();
-    await expect(toggle).toHaveText('Hide');
+    if ((await toggle.innerText()).trim().endsWith('Show')) await toggle.click();
+    await expect(toggle).toHaveText(/Hide$/);
   }
 
   /** The option texts a "Filter" dialog field offers (the listbox shows at most 15). */
