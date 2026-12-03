@@ -5,6 +5,8 @@ import { CustomerMasterApprovalPage } from '../pages/sample-development/customer
 import { SrMasterApprovalPage } from '../pages/sample-development/sr-master-approval.page';
 import { CompanyMasterApprovalPage } from '../pages/sample-development/company-master-approval.page';
 import { CustomerEscapeHatchPage } from '../pages/sample-development/customer-escape-hatch.page';
+import { SrPermissionsPage } from '../pages/sample-development/sr-permissions.page';
+import { RoleMasterPage } from '../pages/sample-development/role-master.page';
 
 interface SampleDevelopmentFixtures {
   sampleRequestListPage: SampleRequestListPage;
@@ -13,6 +15,8 @@ interface SampleDevelopmentFixtures {
   srMasterApprovalPage: SrMasterApprovalPage;
   companyMasterApprovalPage: CompanyMasterApprovalPage;
   customerEscapeHatchPage: CustomerEscapeHatchPage;
+  srPermissionsPage: SrPermissionsPage;
+  roleMasterPage: RoleMasterPage;
 }
 
 /**
@@ -43,6 +47,14 @@ export const test = base.extend<SampleDevelopmentFixtures>({
 
   customerEscapeHatchPage: async ({ page }, use) => {
     await use(new CustomerEscapeHatchPage(page));
+  },
+
+  srPermissionsPage: async ({ page }, use) => {
+    await use(new SrPermissionsPage(page));
+  },
+
+  roleMasterPage: async ({ page }, use) => {
+    await use(new RoleMasterPage(page));
   },
 });
 
