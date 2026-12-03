@@ -1,10 +1,14 @@
 import { test as base } from '@playwright/test';
 import { SampleRequestListPage } from '../pages/sample-development/sample-request-list.page';
 import { CreateSampleRequestPage } from '../pages/sample-development/create-sample-request.page';
+import { CompanyMasterApprovalPage } from '../pages/sample-development/company-master-approval.page';
+import { CustomerEscapeHatchPage } from '../pages/sample-development/customer-escape-hatch.page';
 
 interface SampleDevelopmentFixtures {
   sampleRequestListPage: SampleRequestListPage;
   createSampleRequestPage: CreateSampleRequestPage;
+  companyMasterApprovalPage: CompanyMasterApprovalPage;
+  customerEscapeHatchPage: CustomerEscapeHatchPage;
 }
 
 /**
@@ -19,6 +23,14 @@ export const test = base.extend<SampleDevelopmentFixtures>({
 
   createSampleRequestPage: async ({ page }, use) => {
     await use(new CreateSampleRequestPage(page));
+  },
+
+  companyMasterApprovalPage: async ({ page }, use) => {
+    await use(new CompanyMasterApprovalPage(page));
+  },
+
+  customerEscapeHatchPage: async ({ page }, use) => {
+    await use(new CustomerEscapeHatchPage(page));
   },
 });
 
