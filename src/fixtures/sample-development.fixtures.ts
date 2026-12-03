@@ -10,6 +10,7 @@ import { RoleMasterPage } from '../pages/sample-development/role-master.page';
 import { SampleRequestListingFilterPage } from '../pages/sample-development/sample-request-listing-filter.page';
 import { SampleRequestDetailPage } from '../pages/sample-development/sample-request-detail.page';
 import { SampleRequestListTablePage } from '../pages/sample-development/sample-request-list-table.page';
+import { SampleRequestAiAssistantPage } from '../pages/sample-development/sample-request-ai-assistant.page';
 
 interface SampleDevelopmentFixtures {
   sampleRequestListPage: SampleRequestListPage;
@@ -23,6 +24,7 @@ interface SampleDevelopmentFixtures {
   sampleRequestListingFilterPage: SampleRequestListingFilterPage;
   sampleRequestDetailPage: SampleRequestDetailPage;
   sampleRequestListTablePage: SampleRequestListTablePage;
+  sampleRequestAiAssistantPage: SampleRequestAiAssistantPage;
 }
 
 /**
@@ -73,6 +75,10 @@ export const test = base.extend<SampleDevelopmentFixtures>({
 
   sampleRequestListTablePage: async ({ page }, use) => {
     await use(new SampleRequestListTablePage(page));
+  },
+
+  sampleRequestAiAssistantPage: async ({ page }, use) => {
+    await use(new SampleRequestAiAssistantPage(page));
   },
 });
 
