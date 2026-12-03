@@ -1,10 +1,12 @@
 import { test as base } from '@playwright/test';
 import { SampleRequestListPage } from '../pages/sample-development/sample-request-list.page';
 import { CreateSampleRequestPage } from '../pages/sample-development/create-sample-request.page';
+import { SampleRequestAiAssistantPage } from '../pages/sample-development/sample-request-ai-assistant.page';
 
 interface SampleDevelopmentFixtures {
   sampleRequestListPage: SampleRequestListPage;
   createSampleRequestPage: CreateSampleRequestPage;
+  sampleRequestAiAssistantPage: SampleRequestAiAssistantPage;
 }
 
 /**
@@ -19,6 +21,10 @@ export const test = base.extend<SampleDevelopmentFixtures>({
 
   createSampleRequestPage: async ({ page }, use) => {
     await use(new CreateSampleRequestPage(page));
+  },
+
+  sampleRequestAiAssistantPage: async ({ page }, use) => {
+    await use(new SampleRequestAiAssistantPage(page));
   },
 });
 
