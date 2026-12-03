@@ -1,10 +1,14 @@
 import { test as base } from '@playwright/test';
 import { SampleRequestListPage } from '../pages/sample-development/sample-request-list.page';
 import { CreateSampleRequestPage } from '../pages/sample-development/create-sample-request.page';
+import { SrPermissionsPage } from '../pages/sample-development/sr-permissions.page';
+import { RoleMasterPage } from '../pages/sample-development/role-master.page';
 
 interface SampleDevelopmentFixtures {
   sampleRequestListPage: SampleRequestListPage;
   createSampleRequestPage: CreateSampleRequestPage;
+  srPermissionsPage: SrPermissionsPage;
+  roleMasterPage: RoleMasterPage;
 }
 
 /**
@@ -19,6 +23,14 @@ export const test = base.extend<SampleDevelopmentFixtures>({
 
   createSampleRequestPage: async ({ page }, use) => {
     await use(new CreateSampleRequestPage(page));
+  },
+
+  srPermissionsPage: async ({ page }, use) => {
+    await use(new SrPermissionsPage(page));
+  },
+
+  roleMasterPage: async ({ page }, use) => {
+    await use(new RoleMasterPage(page));
   },
 });
 
