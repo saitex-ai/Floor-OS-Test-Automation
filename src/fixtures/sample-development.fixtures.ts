@@ -8,6 +8,8 @@ import { CustomerEscapeHatchPage } from '../pages/sample-development/customer-es
 import { SrPermissionsPage } from '../pages/sample-development/sr-permissions.page';
 import { RoleMasterPage } from '../pages/sample-development/role-master.page';
 import { SampleRequestListingFilterPage } from '../pages/sample-development/sample-request-listing-filter.page';
+import { SampleRequestDetailPage } from '../pages/sample-development/sample-request-detail.page';
+import { SampleRequestListTablePage } from '../pages/sample-development/sample-request-list-table.page';
 
 interface SampleDevelopmentFixtures {
   sampleRequestListPage: SampleRequestListPage;
@@ -19,6 +21,8 @@ interface SampleDevelopmentFixtures {
   srPermissionsPage: SrPermissionsPage;
   roleMasterPage: RoleMasterPage;
   sampleRequestListingFilterPage: SampleRequestListingFilterPage;
+  sampleRequestDetailPage: SampleRequestDetailPage;
+  sampleRequestListTablePage: SampleRequestListTablePage;
 }
 
 /**
@@ -61,6 +65,14 @@ export const test = base.extend<SampleDevelopmentFixtures>({
 
   sampleRequestListingFilterPage: async ({ page }, use) => {
     await use(new SampleRequestListingFilterPage(page));
+  },
+
+  sampleRequestDetailPage: async ({ page }, use) => {
+    await use(new SampleRequestDetailPage(page));
+  },
+
+  sampleRequestListTablePage: async ({ page }, use) => {
+    await use(new SampleRequestListTablePage(page));
   },
 });
 
