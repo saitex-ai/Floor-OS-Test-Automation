@@ -11,6 +11,8 @@ import { SampleRequestListingFilterPage } from '../pages/sample-development/samp
 import { SampleRequestDetailPage } from '../pages/sample-development/sample-request-detail.page';
 import { SampleRequestListTablePage } from '../pages/sample-development/sample-request-list-table.page';
 import { SampleRequestAiAssistantPage } from '../pages/sample-development/sample-request-ai-assistant.page';
+import { SrManualWizardPage } from '../pages/sample-development/sr-manual-wizard.page';
+import { SrCreatedDetailPage } from '../pages/sample-development/sr-created-detail.page';
 
 interface SampleDevelopmentFixtures {
   sampleRequestListPage: SampleRequestListPage;
@@ -25,6 +27,8 @@ interface SampleDevelopmentFixtures {
   sampleRequestDetailPage: SampleRequestDetailPage;
   sampleRequestListTablePage: SampleRequestListTablePage;
   sampleRequestAiAssistantPage: SampleRequestAiAssistantPage;
+  srWizardPage: SrManualWizardPage;
+  srDetailPage: SrCreatedDetailPage;
 }
 
 /**
@@ -79,6 +83,14 @@ export const test = base.extend<SampleDevelopmentFixtures>({
 
   sampleRequestAiAssistantPage: async ({ page }, use) => {
     await use(new SampleRequestAiAssistantPage(page));
+  },
+
+  srWizardPage: async ({ page }, use) => {
+    await use(new SrManualWizardPage(page));
+  },
+
+  srDetailPage: async ({ page }, use) => {
+    await use(new SrCreatedDetailPage(page));
   },
 });
 
