@@ -166,15 +166,19 @@ test.describe('Sample Development - Needsheet listing, search, filters and expor
   }) => {
     await tms(6);
     await list.open();
-    await test.step(`${DATA.ns2.code} has no calculated totals (API totals = null)`, async () => {
-      const row = (await list.listViaApi()).find((r) => r.needsheetCode === DATA.ns2.code);
-      expect(row?.totals).toBeNull();
-    });
+    // Totals are calculated once a needsheet's items are saved, and dev can't
+    // create new needsheets, so pick any needsheet whose totals are still null.
+    const fresh = (await list.listViaApi()).find((r) => r.totals === null);
+    test.skip(
+      !fresh,
+      'no needsheet on this environment has uncalculated totals (all have been saved)',
+    );
+    const code = fresh!.needsheetCode;
     await test.step('Total items, Items short and Total requirement read "-"', async () => {
-      const cells = await list.locators.row(DATA.ns2.code).getByRole('cell').allInnerTexts();
+      const cells = await list.locators.row(code).getByRole('cell').allInnerTexts();
       const idx = (c: string) => NEEDSHEET_COLUMNS.indexOf(c);
       for (const c of ['Total items', 'Items short', 'Total requirement']) {
-        expect((cells[idx(c)] ?? '').trim(), c).toMatch(/^[-—]$/);
+        expect((cells[idx(c)] ?? '').trim(), `${code} ${c}`).toMatch(/^[-—]$/);
       }
     });
   });
