@@ -129,6 +129,13 @@ export class NeedsheetListPage extends BasePage {
     }).toPass({ timeout: 30_000 });
   }
 
+  /** Create needsheet is shown only to roles that may create one; Export is shown to every role. */
+  async expectCreateButtonShown(shown: boolean): Promise<void> {
+    await expect(this.locators.exportButton).toBeVisible({ timeout: 30_000 });
+    if (shown) await expect(this.locators.createButton).toBeVisible();
+    else await expect(this.locators.createButton).toHaveCount(0);
+  }
+
   async expectEveryRowContains(text: string): Promise<void> {
     await expect(async () => {
       const rows = await this.locators.bodyRows.allInnerTexts();
