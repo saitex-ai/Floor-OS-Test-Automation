@@ -176,8 +176,13 @@ export class GarmentProductsPage extends BasePage {
 
   /** On a detail page: clears Brand, then saves with `save`. */
   async clearDetailBrand(save: Locator): Promise<void> {
-    await this.locators.clearBrand.click();
-    await expect(this.locators.detailBrand).toContainText('Search brands...');
+    // Right after a save the page refetches and can refill Brand, undoing a
+    // clear made too early (seen on style files), so retry until Save enables.
+    await expect(async () => {
+      if (await this.locators.clearBrand.isVisible()) await this.locators.clearBrand.click();
+      await expect(this.locators.detailBrand).toContainText('Search brands...', { timeout: 2_000 });
+      await expect(save).toBeEnabled({ timeout: 2_000 });
+    }).toPass({ timeout: 60_000 });
     await save.click();
     await expect(save).toBeDisabled({ timeout: 60_000 });
   }

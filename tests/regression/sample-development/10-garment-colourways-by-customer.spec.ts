@@ -1,6 +1,8 @@
 import * as allure from 'allure-js-commons';
 import { test, expect } from '../../../src/fixtures/sample-development.fixtures';
+import { loginAsUser, userCredentials } from '../../../src/fixtures/multi-user';
 import {
+  GarmentProductsPage,
   MASTER,
   type GarmentMaster,
   type WordMaster,
@@ -314,15 +316,26 @@ test.describe('Garment Products — colourways keyed by customer', () => {
   });
 
   test('TC:8 Verify words created by hand in Garment Products still go through approval', async ({
-    garmentProductsPage: gp,
+    browser,
   }) => {
     await tms(8);
-    for (const w of WORDS) {
-      await test.step(`A hand-made ${MASTER[w.master].heading} word is not Approved on creation`, async () => {
-        await gp.createWord(w.master, CUSTOMER.oneBrand.code, code(8, w.part), label(8, w.part));
-        const row = await gp.findRow(code(8, w.part));
-        await expect(row).not.toContainText('Approved');
-      });
+    // alice (the default login) is a catalogue approver, so her adds are
+    // Approved at once by design (z941ac0x2t step 2). The merchandiser only
+    // holds pg.style.propose, so a hand-made word must wait for approval.
+    const creds = userCredentials('SAMPLE_DEVELOPMENT', 'MERCH');
+    test.skip(!creds, 'needs SAMPLE_DEVELOPMENT_MERCH_* login');
+    const session = await loginAsUser(browser, creds!.username, creds!.password);
+    try {
+      const gp = new GarmentProductsPage(session.page);
+      for (const w of WORDS) {
+        await test.step(`A merchandiser's hand-made ${MASTER[w.master].heading} word is not Approved on creation`, async () => {
+          await gp.createWord(w.master, CUSTOMER.oneBrand.code, code(8, w.part), label(8, w.part));
+          const row = await gp.findRow(code(8, w.part));
+          await expect(row).not.toContainText('Approved');
+        });
+      }
+    } finally {
+      await session.close();
     }
   });
 
