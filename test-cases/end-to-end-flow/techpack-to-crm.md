@@ -3,7 +3,7 @@
 - **Flow:** a garment from a new techpack to a quotation sent to the buyer, checked in the buyer's CRM Biz Docs: Techpack → approve → BOM (Interlining, Pocketing, Button, Fabric) → Items Confirmed → Costing Approve → Create Costing Request → Fab CAD (Fabric Yield Request) and Fabric Cost Request → Confirm cost sheet → Send for approval → approve → Generate Quotation → send to buyer → CRM Biz Docs.
 - **Source:** the live app on uat (explored 2026-12-07); the user's flow description.
 - **Test-case set:** [End to End - UAT Regression - Techpack to CRM (15 TCs)](https://app.clickup.com/t/z941ac46r6) (ClickUp: Regression Suite › End to End Flow)
-- **Automated in:** [`tests/regression/end-to-end-flow/01-techpack-to-crm.spec.ts`](../../tests/regression/end-to-end-flow/01-techpack-to-crm.spec.ts), run with `npm run test:e2e:uat` (project `end-to-end-flow`).
+- **Automated in:** [`tests/end-to-end/01-techpack-to-crm.spec.ts`](../../tests/end-to-end/01-techpack-to-crm.spec.ts), run with `npm run test:e2e:uat` (project `end-to-end-flow`).
 - **Page objects:** [`bom-materials.page.ts`](../../src/pages/bom/bom-materials.page.ts), [`cost-sheet.page.ts`](../../src/pages/costing/cost-sheet.page.ts), [`fabric-requests.page.ts`](../../src/pages/costing/fabric-requests.page.ts), [`approval-quotation.page.ts`](../../src/pages/costing/approval-quotation.page.ts), [`biz-doc.page.ts`](../../src/pages/crm/biz-doc.page.ts) + their locators (fixtures in [`end-to-end.fixtures.ts`](../../src/fixtures/end-to-end.fixtures.ts)).
 
 The cases are one flow and run in order: each needs the record the one before it produced, so a failure skips the rest.

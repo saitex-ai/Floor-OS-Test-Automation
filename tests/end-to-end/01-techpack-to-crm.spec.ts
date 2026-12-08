@@ -38,11 +38,11 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as allure from 'allure-js-commons';
-import { test, expect } from '../../../src/fixtures/end-to-end.fixtures';
-import { createApprovedTechpack } from '../../../src/fixtures/cross-module.helpers';
-import { loginAsUser, userCredentials } from '../../../src/fixtures/multi-user';
-import { ApprovalQuotationPage } from '../../../src/pages/costing/approval-quotation.page';
-import type { BomMaterial } from '../../../src/pages/bom/bom-materials.page';
+import { test, expect } from '../../src/fixtures/end-to-end.fixtures';
+import { createApprovedTechpack } from '../../src/fixtures/cross-module.helpers';
+import { loginAsUser, userCredentials } from '../../src/fixtures/multi-user';
+import { ApprovalQuotationPage } from '../../src/pages/costing/approval-quotation.page';
+import type { BomMaterial } from '../../src/pages/bom/bom-materials.page';
 
 const TEST_DATA_TAG = 'QA-AUTO — end-to-end flow test data (pw-hybrid-framework). Safe to delete.';
 
@@ -89,7 +89,14 @@ const NO_APPROVER = 'COSTING_APPROVER_USER/PASSWORD for this env are not set in 
  */
 const QUOTATION_TO = 'qa-auto-costing@example.invalid';
 
-const SAMPLE_PDF = path.join(__dirname, '..', 'techpack', 'fixtures', 'sample-techpack.pdf');
+const SAMPLE_PDF = path.join(
+  __dirname,
+  '..',
+  'regression',
+  'techpack',
+  'fixtures',
+  'sample-techpack.pdf',
+);
 const CAD_FILE = path.join(__dirname, 'fixtures', 'cad-yield.csv');
 
 /** What each case hands to the next. */

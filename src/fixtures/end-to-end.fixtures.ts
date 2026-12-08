@@ -15,7 +15,7 @@ interface EndToEndFixtures {
 
 /**
  * Pages for the cross-module end-to-end flow
- * (tests/regression/end-to-end-flow/): it walks Techpack → BOM → Costing →
+ * (tests/end-to-end/): it walks Techpack → BOM → Costing →
  * CRM, so unlike a module's own fixtures this set spans modules on purpose.
  */
 export const test = base.extend<EndToEndFixtures>({
