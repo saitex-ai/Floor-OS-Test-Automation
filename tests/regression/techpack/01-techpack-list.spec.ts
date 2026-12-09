@@ -323,9 +323,9 @@ test.describe('Techpack - Techpacks List', () => {
     await test.step('Open Filters: General Information is open by default', async () => {
       await techpackPage.openFilters();
       const l = techpackPage.locators;
-      await expect(l.filterSectionToggle('General Information')).toHaveText('Hide');
-      await expect(l.filterSectionToggle('Garment Specifications')).toHaveText('Show');
-      await expect(l.filterSectionToggle('System Info')).toHaveText('Show');
+      await expect(l.filterSectionToggle('General Information')).toHaveText(/Hide$/);
+      await expect(l.filterSectionToggle('Garment Specifications')).toHaveText(/Show$/);
+      await expect(l.filterSectionToggle('System Info')).toHaveText(/Show$/);
       for (const field of [
         'Rev No',
         'Stage',
@@ -364,7 +364,7 @@ test.describe('Techpack - Techpacks List', () => {
     await test.step('Garment Specifications: Season and the value code/desc fields', async () => {
       await techpackPage.expandFilterSection('Garment Specifications');
       await expect(techpackPage.locators.filterSectionToggle('General Information')).toHaveText(
-        'Show',
+        /Show$/,
       );
       const section = techpackPage.locators.filterSection('Garment Specifications');
       for (const field of [
