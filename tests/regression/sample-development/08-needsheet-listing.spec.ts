@@ -42,6 +42,22 @@ const DATA = {
   createdBy: 'alice',
 };
 
+/**
+ * The filter-panel label of `code`'s current status (e.g. awaiting_audit →
+ * /^Awaiting audit$/i). Needsheets move on through the audit flow on dev, so
+ * the combined-filter cases filter on whatever status NS-2026-0002 has now
+ * rather than assuming Draft.
+ */
+async function currentStatusLabel(
+  list: import('../../../src/pages/sample-development/needsheet-list.page').NeedsheetListPage,
+  code: string,
+): Promise<{ label: RegExp; text: string }> {
+  const row = (await list.listViaApi()).find((r) => r.needsheetCode === code);
+  expect(row, `${code} is in the list API`).toBeTruthy();
+  const text = row!.status.replace(/_/g, ' ');
+  return { label: new RegExp(`^${text}$`, 'i'), text };
+}
+
 const TMS: Record<number, string> = {
   1: 'z941ac3t11',
   2: 'z941ac3t12',
@@ -317,9 +333,10 @@ test.describe('Sample Development - Needsheet listing, search, filters and expor
   test('TC:17 Verify Several Filters Apply Together', async ({ needsheetListPage: list }) => {
     await tms(17);
     await list.open();
-    await test.step('Filters → Status = Draft and Season = ABCDE → Apply', async () => {
+    const status = await currentStatusLabel(list, DATA.ns2.code);
+    await test.step(`Filters → Status = ${DATA.ns2.code}'s status (${status.text}) and Season = ABCDE → Apply`, async () => {
       await list.openFilters();
-      await list.pickFilter('Status', 'Draft');
+      await list.pickFilter('Status', status.label);
       await list.pickFilter('Season', DATA.ns2.season);
       await list.applyFiltersAndClose();
     });
@@ -428,8 +445,9 @@ test.describe('Sample Development - Needsheet listing, search, filters and expor
   }) => {
     await tms(23);
     await list.open();
+    const status = await currentStatusLabel(list, DATA.ns2.code);
     await list.openFilters();
-    await list.pickFilter('Status', 'Draft');
+    await list.pickFilter('Status', status.label);
     await list.pickFilter('Season', DATA.ns2.season);
     await list.applyFiltersAndClose();
     await list.expectRowsExactly([DATA.ns2.code]);
@@ -437,7 +455,7 @@ test.describe('Sample Development - Needsheet listing, search, filters and expor
     const { text } = await list.export();
     await test.step('The file names both filters', async () => {
       expect(text).toContain(`Season,${DATA.ns2.season}`);
-      expect(text).toContain('Status,Draft');
+      expect(text).toMatch(new RegExp(`Status,${status.text}`, 'i'));
     });
     await test.step('It holds only the filtered rows', async () => {
       const lines = text.split(/\r?\n/).filter(Boolean);

@@ -328,12 +328,14 @@ test.describe('Sample Development — Needsheet roles, access and notifications'
       await test.step(`Open ${NS.approved} (Approved)`, async () => {
         await openInStatus(detail, NS.approved, isApproved, 'Approved');
       });
-      await test.step('Blocked actions show their reason instead of a button', async () => {
-        await detail.expectTextShown([
-          'Refresh stock: no stock source yet',
-          'Raise supplier PO: Purchase Orders module unavailable',
-        ]);
-        await detail.expectActionsHidden(['Refresh stock', 'Raise supplier PO']);
+      await test.step('Refresh stock is blocked: its reason shows instead of a button', async () => {
+        await detail.expectTextShown(['Refresh stock: no stock source yet']);
+        await detail.expectActionsHidden(['Refresh stock']);
+      });
+      // Dev 2026-12-09: Purchase Orders is live, so Raise supplier PO is now a
+      // real button here (it was "Purchase Orders module unavailable").
+      await test.step('Raise supplier PO is available as a button', async () => {
+        await detail.expectActionsVisible(['Raise supplier PO']);
       });
     });
   });
