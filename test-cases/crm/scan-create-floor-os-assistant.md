@@ -118,3 +118,11 @@ TC:22's "Nothing to save yet…" reply is a wording difference only.
 ## Re-check on dev (2026-10-23)
 
 - Save from the review form still stays on "Nothing was saved — Checking whether this customer already exists…" in automation (only the name lookup is called; no create request after 25 s). TC:7, 8, 13, 20 and 28 need a completed save, so they are parked with `test.fixme` until the save completes in automation.
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                                                                               |
+| ---- | ---------------------------------------------------------------------------------------------------------------------------- |
+| TC:8 | Creating the Customer and Contact from a scan sends no notification (replaces the "Manager notifications not checked" note). |

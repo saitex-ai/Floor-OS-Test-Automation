@@ -22,3 +22,11 @@ TC:3 → TC:4 → TC:5 are one continuous flow (save with a new Customer name �
 ## Update 2026-10-15 — Contact Name and Email rules
 
 Contact Name and Email are mandatory (TC:6); Contact Name may be a duplicate, but Email must be unique across Contacts. The full set of cases for these rules is in [`create-contact.md`](create-contact.md) (TC:11–TC:16).
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                                                                        |
+| ---- | --------------------------------------------------------------------------------------------------------------------- |
+| TC:7 | Saving a new Contact sends no notification to the Manager (was `test.fixme`). The audit entry is still not checkable. |

@@ -66,6 +66,7 @@ export class LeadQualificationLocators {
   readonly scoreRadiogroup: Locator;
   readonly reviewTextbox: Locator;
   readonly saveReviewButton: Locator;
+  readonly managerTextbox: Locator;
   readonly departmentSelectError: Locator;
   readonly managerSelectError: Locator;
   readonly scoreError: Locator;
@@ -142,6 +143,9 @@ export class LeadQualificationLocators {
 
     this.departmentCombobox = page.getByRole('combobox', { name: 'Department', exact: true });
     this.managerCombobox = page.getByRole('combobox', { name: 'Manager', exact: true });
+    // Dev 2026-12-09: Manager is no longer picked — it is a read-only
+    // textbox holding the signed-in user.
+    this.managerTextbox = page.getByRole('textbox', { name: 'Manager', exact: true });
     this.scoreRadiogroup = page.getByRole('radiogroup', { name: "Manager's score" });
     this.reviewTextbox = page.getByRole('textbox', { name: "Manager's review" });
     this.saveReviewButton = page.getByRole('button', { name: 'Save', exact: true });

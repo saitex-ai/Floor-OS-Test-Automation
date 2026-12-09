@@ -53,13 +53,14 @@ import type { Page } from '@playwright/test';
  *   affordance — the recipient picker cannot even be used to query
  *   external/customer contacts, let alone select one (TC:5).
  *
- * The email half of "dispatches ... an email notification" (TC:1) is not
- * independently verifiable from this Playwright suite — there is no
- * test-mailbox/inbox integration in this framework, the same documented
- * gap as `test-cases/crm/view-logged-communications.md` and
- * `test-cases/crm/notify-key-meeting-notes.md`. TC:1 automates the
- * in-app-observable half for real and does not assert anything about
- * actual email delivery.
+ * Since the 2026-12-08 build CRM sends in-app + email notifications only
+ * for an @mention in a Marked Trend comment or a Manager's review (see
+ * 40-crm-mention-notifications.spec.ts). The Notify Internally dialog
+ * still exists and still toasts "Notifications sent — <names>", so TC:1
+ * still sends it and then asserts that no notification is delivered (read
+ * from the notification service, which also carries the email
+ * recipients). TC:2 checks the record's own deep link, TC:4 and TC:5 the
+ * dialog's recipient rules; none of them needs a notification.
  */
 test.describe('CRM - Notify Internally about a Logged Communication', () => {
   test.beforeEach(async () => {
@@ -95,7 +96,7 @@ test.describe('CRM - Notify Internally about a Logged Communication', () => {
       referredBy: 'Jordan Smith',
       crmStage: 'Lead',
     });
-    await createCustomerPage.addBusinessProcessWithAssignee('Cutting', 'Anjali Krishnakumar');
+    // Departments & Assignees were removed from Create Customer on dev.
     await createCustomerPage.save();
     if (await createCustomerPage.locators.duplicateWarningModal.isVisible().catch(() => false)) {
       await createCustomerPage.locators.saveAnywayButton.click();
@@ -126,6 +127,7 @@ test.describe('CRM - Notify Internally about a Logged Communication', () => {
     createCustomerPage,
     logCommunicationPage,
     page,
+    crmNotifications,
   }) => {
     await allure.tms('https://app.clickup.com/t/z941abvcwh', 'TC:1 (ClickUp)');
 
@@ -151,20 +153,27 @@ test.describe('CRM - Notify Internally about a Logged Communication', () => {
       await expect(logCommunicationPage.locators.notifyDialog).toContainText('Anjali Krishnakumar');
     });
 
+    const mark = await crmNotifications.mark();
     await test.step('Click Send notifications', async () => {
       await logCommunicationPage.sendNotification();
     });
 
-    await test.step('The system dispatches to both selected internal stakeholders', async () => {
-      // CRM-observable half, confirmed for real: a toast names the actual
-      // recipients that were dispatched to. NOT asserted here (because
-      // it's genuinely not present, confirmed directly — see this file's
-      // class doc): the toast naming the Customer, the communication's
-      // title/type, or the acting user, and anything about a real email
-      // being delivered (no mailbox-testing tool in this framework).
+    await test.step('The send is confirmed for both selected internal stakeholders', async () => {
+      // The toast still names the recipients. NOT asserted (genuinely not
+      // present, see this file's class doc): the toast naming the
+      // Customer, the communication's title/type, or the acting user.
       await expect(logCommunicationPage.locators.toast).toContainText('Alice Planner');
       await expect(logCommunicationPage.locators.toast).toContainText('Anjali Krishnakumar');
       await logCommunicationPage.expectNotifyDialogClosed();
+    });
+
+    // Since the 2026-12-08 build CRM notifies only on Marked Trend comment
+    // mentions and Manager's review mentions, so the send delivers nothing.
+    // Alice (the signed-in user) is one of the recipients, so her own feed
+    // shows whether anything arrives (in-app, or email via the payload's
+    // recipients).
+    await test.step('No in-app or email notification is delivered', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
     });
   });
 
@@ -214,7 +223,7 @@ test.describe('CRM - Notify Internally about a Logged Communication', () => {
   test('TC:3 Verify audit history logging', () => {
     test.fixme(
       true,
-      'Confirmed directly against the running app (2026-09-25): a logged communication\'s own detail screen has NO audit-history affordance anywhere — no tab, section, or icon button leads to one (checked via a full ariaSnapshot() of the screen and every button\'s accessible name). This is a genuine product gap in this environment, not a locator guess gone wrong — see log-communication.locators.ts\'s class doc.',
+      "Confirmed directly against the running app (2026-09-25): a logged communication's own detail screen has NO audit-history affordance anywhere — no tab, section, or icon button leads to one (checked via a full ariaSnapshot() of the screen and every button's accessible name). This is a genuine product gap in this environment, not a locator guess gone wrong — see log-communication.locators.ts's class doc.",
     );
   });
 
@@ -249,7 +258,9 @@ test.describe('CRM - Notify Internally about a Logged Communication', () => {
       // earlier save() in this same test session is not what's being
       // checked here, so this is scoped to that specific text rather
       // than asserting a bare zero-toast count.
-      await expect(page.locator('[data-sonner-toast]', { hasText: 'Notifications sent' })).toHaveCount(0);
+      await expect(
+        page.locator('[data-sonner-toast]', { hasText: 'Notifications sent' }),
+      ).toHaveCount(0);
     });
   });
 

@@ -139,9 +139,12 @@ test.describe('CRM - Activate Customer Screen', () => {
   test('TC:5 Verify cascading Customer and Contact reactivation execution', async ({
     createCustomerPage,
     customerDetailPage,
+    crmNotifications,
   }) => {
     await allure.tms('https://app.clickup.com/t/z941abt7hr', 'TC:5 (ClickUp)');
     await createAndDeactivateCustomer(createCustomerPage, customerDetailPage);
+
+    const mark = await crmNotifications.mark();
 
     await test.step('Activate with a valid reason and detail', async () => {
       await customerDetailPage.activate(['Negotiation'], 'Reactivating after negotiation');
@@ -151,11 +154,16 @@ test.describe('CRM - Activate Customer Screen', () => {
       await customerDetailPage.expectStatus('Active');
     });
 
-    // TODO(CRM QA): "Every previously-inactive linked Contact is
-    // reactivated" + audit history + Manager notification need a real
-    // linked Contact and a confirmed audit/notification view — this
-    // probe customer has neither. Not verifiable from the UI alone
-    // without those.
+    // Since the 2026-12-08 build CRM notifies only on Marked Trend comment
+    // mentions and Manager's review mentions, so the Manager is no longer
+    // notified when a Customer is activated.
+    await test.step('No in-app or email notification is sent', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
+    });
+
+    // TODO(CRM QA): "Every linked Contact reactivated" and the audit history
+    // need a real linked Contact and an audit view — this probe customer
+    // has neither.
   });
 
   test('TC:6 Verify abandoning activation flow before final confirmation', async ({

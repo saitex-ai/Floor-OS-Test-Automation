@@ -185,10 +185,44 @@ export class LeadQualificationPage extends BasePage {
 
   /** Submits one department review — the minimum needed to unlock Convert. */
   async submitReview(details: QualificationReview): Promise<void> {
-    await this.selectComboboxOption('Department', details.department);
-    await this.selectComboboxOption('Manager', details.manager);
-    await this.locators.scoreRadio(details.score).check();
+    await this.fillReviewHeader(details);
     await this.locators.reviewTextbox.fill(details.review);
+    await this.locators.saveReviewButton.click();
+  }
+
+  /**
+   * Department, Manager and score. Dev 2026-12-09: Manager is a read-only
+   * textbox holding the signed-in user; older builds had a Manager picker.
+   */
+  async fillReviewHeader(details: Omit<QualificationReview, 'review'>): Promise<void> {
+    await this.selectComboboxOption('Department', details.department);
+    if (await this.locators.managerCombobox.count()) {
+      await this.selectComboboxOption('Manager', details.manager);
+    } else {
+      await expect(this.locators.managerTextbox).toHaveValue(details.manager);
+    }
+    await this.locators.scoreRadio(details.score).check();
+  }
+
+  /**
+   * Saves a review whose text @mentions `mention.email`, picked from the
+   * "@" suggestions, followed by `text`.
+   */
+  async submitReviewMentioning(
+    details: Omit<QualificationReview, 'review'>,
+    mention: { email: string },
+    text: string,
+  ): Promise<void> {
+    await this.fillReviewHeader(details);
+    const box = this.locators.reviewTextbox;
+    await box.click();
+    await box.pressSequentially(`@${mention.email.slice(0, 4)}`, { delay: 80 });
+    await this.page.getByRole('option').filter({ hasText: mention.email }).first().click();
+    await box.press('End');
+    await box.pressSequentially(` ${text}`);
+    await expect(box).toHaveValue(
+      new RegExp(`@${mention.email.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`),
+    );
     await this.locators.saveReviewButton.click();
   }
 
@@ -223,7 +257,13 @@ export class LeadQualificationPage extends BasePage {
 
   /** Asserts a saved row renders with an avatar, department chip, score, and review text — TC:1's expected result. */
   async expectReviewRowVisible(details: QualificationReview): Promise<void> {
-    const row = this.page.getByText(details.review, { exact: false }).locator('..');
+    // The innermost block holding both the review text and a score chip is
+    // the row body (dev 2026-12-09 wraps the text in its own <span>).
+    const row = this.locators.tabRoot
+      .locator('div')
+      .filter({ has: this.page.getByText(details.review, { exact: false }) })
+      .filter({ hasText: / \/ 10/ })
+      .last();
     await expect(row).toContainText(details.manager);
     await expect(row).toContainText(details.department);
     await expect(row).toContainText(`${details.score} / 10`);
@@ -231,12 +271,27 @@ export class LeadQualificationPage extends BasePage {
 
   async expectFieldValidationErrors(): Promise<void> {
     await expect(this.locators.departmentSelectError).toBeVisible();
-    await expect(this.locators.managerSelectError).toBeVisible();
+    await this.expectManagerErrorOrPrefilled();
     await expect(this.locators.scoreError).toBeVisible();
     await expect(this.locators.reviewError).toBeVisible();
     await expect(this.locators.departmentCombobox).toHaveAttribute('aria-invalid', 'true');
-    await expect(this.locators.managerCombobox).toHaveAttribute('aria-invalid', 'true');
     await expect(this.locators.reviewTextbox).toHaveAttribute('aria-invalid', 'true');
+  }
+
+  /**
+   * Blank Save and Manager. Older builds: a Manager picker with a "Select a
+   * manager" error. Dev 2026-12-09: Manager is a read-only textbox already
+   * holding the signed-in user, so it can never be blank and has no error.
+   */
+  async expectManagerErrorOrPrefilled(): Promise<void> {
+    if (await this.locators.managerCombobox.count()) {
+      await expect(this.locators.managerSelectError).toBeVisible();
+      await expect(this.locators.managerCombobox).toHaveAttribute('aria-invalid', 'true');
+      return;
+    }
+    await expect(this.locators.managerSelectError).toHaveCount(0);
+    await expect(this.locators.managerTextbox).not.toHaveValue('');
+    await expect(this.locators.managerTextbox).not.toBeEditable();
   }
 
   async expectConvertEnabled(): Promise<void> {
@@ -582,7 +637,12 @@ export class LeadQualificationPage extends BasePage {
   /** After a successful Save the new-review form resets to its placeholders. */
   async expectReviewFormCleared(): Promise<void> {
     await expect(this.locators.departmentCombobox).toContainText('Select department');
-    await expect(this.locators.managerCombobox).toContainText('Select manager');
+    if (await this.locators.managerCombobox.count()) {
+      await expect(this.locators.managerCombobox).toContainText('Select manager');
+    } else {
+      // Read-only Manager keeps the signed-in user (dev 2026-12-09).
+      await expect(this.locators.managerTextbox).not.toHaveValue('');
+    }
     await expect(this.locators.reviewTextbox).toHaveValue('');
   }
 
@@ -782,7 +842,13 @@ export class LeadQualificationPage extends BasePage {
    * no separate author ("saved by …") — accepted dev behaviour (TC:15).
    */
   async expectReviewRowHasNoSeparateAuthor(details: QualificationReview): Promise<void> {
-    const row = this.page.getByText(details.review, { exact: false }).locator('..');
+    // The innermost block holding both the review text and a score chip is
+    // the row body (dev 2026-12-09 wraps the text in its own <span>).
+    const row = this.locators.tabRoot
+      .locator('div')
+      .filter({ has: this.page.getByText(details.review, { exact: false }) })
+      .filter({ hasText: / \/ 10/ })
+      .last();
     await expect(row).toContainText(details.manager);
     await expect(row).not.toContainText(
       /\b(saved|reviewed|added|written|recorded) by\b|\bauthor\b/i,
