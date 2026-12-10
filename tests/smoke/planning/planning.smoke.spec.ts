@@ -78,23 +78,27 @@ test.describe('Planning module', () => {
     machinesListPage,
     machineFormPage,
     facilityFormPage,
+    workCentreFormPage,
+    workCentresListPage,
   }) => {
     // Facility is required since the 2026-11 build and has no default: the machine goes in a
     // QA-AUTO facility (created on the first run on an environment, reused after) and on a QA
-    // work centre. Never a real one.
+    // work centre this test creates. Never a real one. Work centre codes are generated
+    // (WC-0001…), so the centre is found by its name and picked by the code it was given.
     const facility = await ensureQaFacility(facilityFormPage, machineFormPage);
+    const centreName = `QA-AUTO Playwright Smoke WC ${Date.now()}`;
+    await workCentreFormPage.open();
+    await workCentreFormPage.fillRequired({ name: centreName });
+    expect(await workCentreFormPage.submitCreate(), `create work centre ${centreName}`).toBe(
+      'submitted',
+    );
+    const workCentre = await workCentresListPage.codeOf(centreName);
+
     await machinesListPage.open();
     await machinesListPage.expectLoaded();
     await machinesListPage.openNewMachine();
     await machineFormPage.expectOnCreatePage();
-    // The Work centre list follows the facility, so it is read after the facility is set.
-    await machineFormPage.setFacility(facility);
-    const workCentre = await machineFormPage.findWorkCentre(/^(QA-WC|PWWC)/);
-    test.skip(
-      !workCentre,
-      'No QA work centre (QA-WC / PWWC prefix) exists on this environment to assign the machine to',
-    );
-    await machineFormPage.fillRequired({ facility, workCentre: workCentre ?? undefined });
+    await machineFormPage.fillRequired({ facility, workCentre });
     // A machine has no name, so a system link carries the QA-AUTO marker.
     await machineFormPage.addSystemLink(
       'QA-AUTO',
