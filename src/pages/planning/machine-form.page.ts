@@ -174,14 +174,6 @@ export class MachineFormPage extends BasePage {
     return (await this.optionsOf(this.locators.facility)).find((o) => marker.test(o)) ?? null;
   }
 
-  /**
-   * A QA work centre to put the machine on: the first option matching `preferred`, or null
-   * when there is none. Never falls back to a real work centre.
-   */
-  async findWorkCentre(preferred: RegExp): Promise<string | null> {
-    return (await this.optionsOf(this.locators.workCentre)).find((o) => preferred.test(o)) ?? null;
-  }
-
   async setWorkCentre(workCentre: string | RegExp): Promise<void> {
     await this.pick(this.locators.workCentre, workCentre);
   }
