@@ -165,25 +165,31 @@ test.describe('CRM - Contact Creation Screen', () => {
 
   test('TC:7 Verify Audit Entry and Manager Notification post-creation', async ({
     createContactPage,
+    crmNotifications,
   }) => {
     await allure.tms('https://app.clickup.com/t/z941abt3d0', 'TC:7 (ClickUp)');
 
-    test.fixme(
-      true,
-      'Needs a confirmed Audit History / Activity section on the Contact Details screen and a way to check Manager notifications — neither confirmed to exist as checkable UI yet',
-    );
-
+    const mark = await crmNotifications.mark();
     await createContactPage.openFromContactList();
     await createContactPage.fillProfile({
-      name: 'Playwright Test Contact',
+      name: `QA-AUTO Playwright Contact ${Date.now()}`,
       designation: 'Buyer',
-      email: `pw-contact-${Date.now()}@example.com`,
+      email: `qa-auto-contact-${Date.now()}@example.com`,
       city: 'Coimbatore',
       country: 'India',
     });
-    await createContactPage.save();
-    // TODO(CRM QA): navigate to the created Contact's Details screen and
-    // assert the System/Audit section + Manager notification once that
-    // screen exists as a confirmed page object (see customer-detail.md).
+
+    await test.step('Save the Contact', async () => {
+      await createContactPage.save();
+      await expect(createContactPage.locators.toast).toBeVisible();
+    });
+
+    // Since the 2026-12-08 build CRM notifies only on Marked Trend comment
+    // mentions and Manager's review mentions, so the Manager gets no
+    // notification for a new Contact. The audit entry is still not
+    // checkable: Contact Details has no audit view.
+    await test.step('No in-app or email notification is sent for the new Contact', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
+    });
   });
 });

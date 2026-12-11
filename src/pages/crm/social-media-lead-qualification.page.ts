@@ -272,10 +272,15 @@ export class SocialMediaLeadQualificationPage extends LeadQualificationPage {
       .not.toMatch(/\b(sent|comments?|messages?|repl(y|ies)|responses?)\b/i);
   }
 
-  /** The only text box on a Lead-stage tab is "Manager's review" (no composer anywhere). */
+  /**
+   * The only editable text box on a Lead-stage tab is "Manager's review" (no
+   * composer anywhere). Dev 2026-12-09 adds the read-only Manager textbox.
+   */
   async expectOnlyReviewTextbox(): Promise<void> {
     await expect(this.locators.reviewTextbox).toBeVisible();
-    await expect(this.locators.tabTextboxes).toHaveCount(1);
+    const readOnlyManager = (await this.locators.managerTextbox.count()) ? 1 : 0;
+    if (readOnlyManager) await expect(this.locators.managerTextbox).not.toBeEditable();
+    await expect(this.locators.tabTextboxes).toHaveCount(1 + readOnlyManager);
   }
 
   /**
@@ -342,7 +347,7 @@ export class SocialMediaLeadQualificationPage extends LeadQualificationPage {
   /** Blank Save: dev's four field errors (score wording "Score (1–10) required"). */
   async expectReviewFieldErrors(): Promise<void> {
     await expect(this.locators.departmentSelectError).toBeVisible();
-    await expect(this.locators.managerSelectError).toBeVisible();
+    await this.expectManagerErrorOrPrefilled();
     await expect(this.social.scoreRequiredError).toBeVisible();
     await expect(this.locators.reviewError).toBeVisible();
   }

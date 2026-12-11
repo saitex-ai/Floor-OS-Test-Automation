@@ -125,9 +125,12 @@ test.describe('CRM - Deactivate Customer Screen', () => {
   test('TC:5 Verify cascading customer and contact deactivation execution', async ({
     createCustomerPage,
     customerDetailPage,
+    crmNotifications,
   }) => {
     await allure.tms('https://app.clickup.com/t/z941abt7h2', 'TC:5 (ClickUp)');
     await createActiveCustomer(createCustomerPage);
+
+    const mark = await crmNotifications.mark();
 
     await test.step('Deactivate with a valid reason and detail', async () => {
       await customerDetailPage.deactivate(['Payment issues'], 'Persistent late payments');
@@ -137,10 +140,16 @@ test.describe('CRM - Deactivate Customer Screen', () => {
       await customerDetailPage.expectStatus('Inactive');
     });
 
-    // TODO(CRM QA): "Every linked Contact also goes inactive" + audit
-    // history + Manager notification need a real linked Contact and a
-    // confirmed audit/notification view — this probe customer has
-    // neither. Not verifiable from the UI alone without those.
+    // Since the 2026-12-08 build CRM notifies only on Marked Trend comment
+    // mentions and Manager's review mentions, so the Manager is no longer
+    // notified when a Customer is deactivated.
+    await test.step('No in-app or email notification is sent', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
+    });
+
+    // TODO(CRM QA): "Every linked Contact goes inactive" and the audit history
+    // need a real linked Contact and an audit view — this probe customer
+    // has neither.
   });
 
   test('TC:6 Verify abandoning deactivation flow before final confirmation', async ({
