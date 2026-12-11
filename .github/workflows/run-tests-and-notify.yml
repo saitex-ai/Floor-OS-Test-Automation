@@ -60,17 +60,20 @@ jobs:
           TECHPACK_PASSWORD_DEV: ${{ secrets.TECHPACK_PASSWORD_DEV }}
           MASTER_DATA_USER_DEV: ${{ secrets.MASTER_DATA_USER_DEV }}
           MASTER_DATA_PASSWORD_DEV: ${{ secrets.MASTER_DATA_PASSWORD_DEV }}
-          ADMIN_USER_DEV: ${{ secrets.ADMIN_USER_DEV }}
-          ADMIN_PASSWORD_DEV: ${{ secrets.ADMIN_PASSWORD_DEV }}
-          COPILOT_USER_DEV: ${{ secrets.COPILOT_USER_DEV }}
-          COPILOT_PASSWORD_DEV: ${{ secrets.COPILOT_PASSWORD_DEV }}
+          BOM_USER_DEV: ${{ secrets.BOM_USER_DEV }}
+          BOM_PASSWORD_DEV: ${{ secrets.BOM_PASSWORD_DEV }}
+          SAMPLE_DEVELOPMENT_USER_DEV: ${{ secrets.SAMPLE_DEVELOPMENT_USER_DEV }}
+          SAMPLE_DEVELOPMENT_PASSWORD_DEV: ${{ secrets.SAMPLE_DEVELOPMENT_PASSWORD_DEV }}
+          PRODUCT_USER_DEV: ${{ secrets.PRODUCT_USER_DEV }}
+          PRODUCT_PASSWORD_DEV: ${{ secrets.PRODUCT_PASSWORD_DEV }}
           PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/results.json
         run: |
           if [ "${{ inputs.suite }}" = "smoke" ]; then
             npx playwright test \
               --project=smoke-crm --project=smoke-mill --project=smoke-costing \
-              --project=smoke-planning --project=smoke-techpack --project=smoke-master-data \
-              --project=smoke-admin --project=smoke-copilot \
+              --project=smoke-planning --project=smoke-techpack --project=smoke-bom \
+              --project=smoke-sample-development --project=smoke-master-data \
+              --project=smoke-product \
               --reporter=list,allure-playwright,json
           else
             npx playwright test --reporter=list,allure-playwright,json

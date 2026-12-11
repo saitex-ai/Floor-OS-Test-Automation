@@ -59,9 +59,9 @@ export class EmployeeFormPage extends BasePage {
     await this.locators.createButton.click();
   }
 
-  /** Real toast text confirmed live: "Employee created" (no trailing period, unlike Departments' toast). */
+  /** Toast: "Employee created." on uat since 2026-12 (was without the period); both accepted. */
   async expectCreatedSuccessfully(): Promise<void> {
-    await expect(this.page.getByText('Employee created', { exact: true })).toBeVisible({
+    await expect(this.page.getByText(/^Employee created\.?$/)).toBeVisible({
       timeout: 15_000,
     });
   }
@@ -153,9 +153,9 @@ export class EmployeeFormPage extends BasePage {
     await this.locators.cancelButton.click();
   }
 
-  /** Real toast text confirmed live: "Employee updated" (no trailing period, same style as the create toast). */
+  /** Toast: "Employee updated", same style as the create toast; with or without the period. */
   async expectUpdatedSuccessfully(): Promise<void> {
-    await expect(this.page.getByText('Employee updated', { exact: true })).toBeVisible({
+    await expect(this.page.getByText(/^Employee updated\.?$/)).toBeVisible({
       timeout: 15_000,
     });
   }
