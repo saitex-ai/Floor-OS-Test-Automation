@@ -78,6 +78,26 @@ const smokeProjects: Project[] = MODULE_IDS.map((id) => ({
 }));
 
 /**
+ * The cross-module end-to-end flow — `tests/end-to-end/` (kept out of
+ * tests/regression/ on purpose):
+ * Techpack → BOM → Costing → Quotation → CRM Biz Docs in one serial run.
+ * Not a module of its own, so it reuses the Techpack login (every module
+ * signs in as the same seeded user, so that session works on every
+ * module's screens); the Costing approver signs in separately inside the
+ * spec (COSTING_APPROVER_* in .env).
+ */
+const endToEndProject: Project = {
+  name: 'end-to-end-flow',
+  testDir: './tests/end-to-end',
+  dependencies: ['techpack-setup'],
+  use: {
+    ...devices['Desktop Chrome'],
+    baseURL: baseURLFor('techpack'),
+    storageState: authFile('techpack'),
+  },
+};
+
+/**
  * @see https://playwright.dev/docs/test-configuration
  */
 export default defineConfig({
@@ -140,5 +160,5 @@ export default defineConfig({
     video: 'retain-on-failure',
   },
 
-  projects: [...moduleProjects, ...sanityProjects, ...smokeProjects],
+  projects: [...moduleProjects, endToEndProject, ...sanityProjects, ...smokeProjects],
 });

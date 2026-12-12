@@ -386,6 +386,17 @@ export class CreateTechpackPage extends BasePage {
     return exists;
   }
 
+  /**
+   * Picks an option the picker doesn't list until searched for. The Customer
+   * picker only lists its first 100 customers (uat, 2026-12-07), so a
+   * specific customer such as the QA-AUTO buyer has to be searched for.
+   */
+  async selectBySearch(labelText: string, searchText: string, optionText: RegExp): Promise<void> {
+    await this.searchComboboxForNewValue(labelText, searchText);
+    await this.page.getByRole('listbox').last().getByRole('option', { name: optionText }).click();
+    await this.expectListboxClosed();
+  }
+
   async searchComboboxForNewValue(labelText: string, searchText: string): Promise<void> {
     await this.locators.fieldTrigger(labelText).click();
     const listbox = this.page.getByRole('listbox').last();
