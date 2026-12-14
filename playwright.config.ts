@@ -129,6 +129,12 @@ export default defineConfig({
     // baseURLFor() above, which only differs when that module has its own
     // <MODULE>_<ENV>_APP_SHELL_URL set.
     baseURL: env.shellBaseUrl,
+    // dev and uat serve a certificate the browser trusts but Node doesn't
+    // ("unable to get local issuer certificate"), so API calls made from a
+    // test with page.request / request failed while the UI worked. This
+    // applies to the browser and to its API requests alike. It only relaxes
+    // certificate checks for the test runner on our own test environments.
+    ignoreHTTPSErrors: true,
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
     video: 'retain-on-failure',
