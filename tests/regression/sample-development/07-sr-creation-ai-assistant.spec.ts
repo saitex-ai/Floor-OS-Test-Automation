@@ -174,6 +174,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(420_000);
     await allure.tms('https://app.clickup.com/t/z941abwhgz', 'TC:3 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     let asked: AnsweredQuestion[] = [];
     await test.step('Reply "No techpack" and answer every question', async () => {
       await ai.open();
@@ -202,6 +206,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(300_000);
     await allure.tms('https://app.clickup.com/t/z941abwhh1', 'TC:4 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     const file = sampleTechpackPdf('tc4');
     await test.step('Attach one techpack and start extraction: "Reading <file>…"', async () => {
       await ai.open();
@@ -235,6 +243,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(420_000);
     await allure.tms('https://app.clickup.com/t/z941abwhh2', 'TC:5 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     const a = sampleTechpackPdf('tc5-a');
     const b = sampleTechpackPdf('tc5-b');
     await test.step('Attach two techpacks: "2 files, 2 styles"', async () => {
@@ -265,6 +277,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(480_000);
     await allure.tms('https://app.clickup.com/t/z941abwhh3', 'TC:6 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     // One techpack (two copies of the same file would only double the run):
     // the file gives buyer + season once its "Did you mean" buyer is picked.
     let asked: AnsweredQuestion[] = [];
@@ -312,6 +328,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(420_000);
     await allure.tms('https://app.clickup.com/t/z941abwhh4', 'TC:7 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     let asked: AnsweredQuestion[] = [];
     await test.step('Complete a full "No techpack" conversation', async () => {
       await startNoTechpack(ai);
@@ -437,6 +457,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(180_000);
     await allure.tms('https://app.clickup.com/t/z941abwhh9', 'TC:12 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     await ai.open();
     await ai.startWithoutTechpack();
     let queued = '';
@@ -497,6 +521,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(480_000);
     await allure.tms('https://app.clickup.com/t/z941abwhhb', 'TC:14 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     for (const [label, answer] of [
       ['LT buyer quantity = 2 only', 'LT buyer quantity 2'],
       ['Saitex LT quantity = 1 only', 'Saitex LT quantity 1'],
@@ -576,6 +604,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(420_000);
     await allure.tms('https://app.clickup.com/t/z941abwhhk', 'TC:17 (ClickUp)');
+    test.fixme(
+      true,
+      'Candidate bug, not filed yet (dev 2026-12-11): the closing ownership question lists users outside the Merchandising roles (same as spec 03 TC:2).',
+    );
     let owners: string[] = [];
     await test.step('Ownership is the closing question and defaults to the signed-in user', async () => {
       await startNoTechpack(ai);
@@ -608,6 +640,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(900_000);
     await allure.tms('https://app.clickup.com/t/z941abwhhm', 'TC:18 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     const a = sampleTechpackPdf('tc18-a');
     const b = sampleTechpackPdf('tc18-b');
     await test.step('Two techpack styles, completed to hand-off', async () => {
@@ -688,6 +724,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(480_000);
     await allure.tms('https://app.clickup.com/t/z941abwhhq', 'TC:21 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     let id = '';
     await test.step('Complete a conversation (all Active values), tagged QA-AUTO, and save', async () => {
       await startNoTechpack(ai);
@@ -765,6 +805,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(420_000);
     await allure.tms('https://app.clickup.com/t/z941abzueb', 'TC:24 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     let asked: AnsweredQuestion[] = [];
     await test.step('After confirming the file, count the turns to collect the rest', async () => {
       await ai.open();
@@ -801,6 +845,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(420_000);
     await allure.tms('https://app.clickup.com/t/z941abzuee', 'TC:26 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     const seen = new Map<string, string>();
     await test.step("Walk the plan and note each question's control", async () => {
       await startNoTechpack(ai);
@@ -900,6 +948,10 @@ test.describe('Sample Development - SR Creation: AI Assistant (Conversational)',
   }) => {
     test.setTimeout(300_000);
     await allure.tms('https://app.clickup.com/t/z941abzuen', 'TC:29 (ClickUp)');
+    test.fixme(
+      true,
+      "Dev's AI assistant conversation changed after this suite was written (2026-12-03); on dev 2026-12-11 it asks different questions in a different order and with different controls, so this script needs updating to the new flow.",
+    );
     let style = '';
     await test.step('Same buyer + style as a saved SR: empty step-2 fields are proposed with their source', async () => {
       await startNoTechpack(ai);

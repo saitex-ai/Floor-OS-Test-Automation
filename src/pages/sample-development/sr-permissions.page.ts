@@ -2,6 +2,7 @@ import { type Locator, type Page, expect } from '@playwright/test';
 import { BasePage } from '../base.page';
 import { MODULES } from '../../config/modules';
 import { SrPermissionsLocators } from '../../locators/sample-development/sr-permissions.locators';
+import { waitForSettledList } from './list-settled';
 
 /**
  * Seeded placeholder / broken master values on dev's shared data, plus
@@ -177,15 +178,14 @@ export class SrPermissionsPage extends BasePage {
 
   /**
    * Picks the first usable option of a wizard lookup (see AVOID_OPTIONS).
-   * The popover's list is still settling when it first renders (the same
-   * race CreateSampleRequestPage.pick() documents), hence the short settle
-   * wait and the check that the lookup's button took the value.
+   * The popover's list is still settling when it first renders, so the list
+   * is read once its option count has settled, and the lookup's button is
+   * checked to have taken the value.
    */
   private async pickLookup(group: string): Promise<void> {
     const button = this.locators.lookupButton(group);
     await button.click();
-    await expect(this.locators.suggestionOptions.first()).toBeVisible({ timeout: 15_000 });
-    await this.page.waitForTimeout(500);
+    await waitForSettledList(this.locators.suggestionOptions);
     const texts = await this.locators.suggestionOptions.allInnerTexts();
     const index = Math.max(
       0,

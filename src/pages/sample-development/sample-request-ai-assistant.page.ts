@@ -2,6 +2,7 @@ import { type Page, type Locator, expect } from '@playwright/test';
 import { BasePage } from '../base.page';
 import { MODULES } from '../../config/modules';
 import { SampleRequestAiAssistantLocators } from '../../locators/sample-development/sample-request-ai-assistant.locators';
+import { waitForSettledList } from './list-settled';
 
 /**
  * Dev's shared master data carries seeded placeholder/test values — skipped
@@ -199,9 +200,8 @@ export class SampleRequestAiAssistantPage extends BasePage {
 
   /**
    * Opens `trigger` and picks the first real option of the list it opens.
-   * The short settle-wait mirrors create-sample-request.page.ts pick(): the
-   * popover's list re-renders right after opening, and a click on the first
-   * render can land on a detached node. Seen live (2026-12-03): the list
+   * The popover's list re-renders right after opening, so the list is read
+   * once its option count has settled. Seen live (2026-12-03): the list
    * occasionally closed between reading it and clicking, so the whole
    * open-and-pick is retried, with short per-attempt timeouts.
    */
@@ -212,8 +212,7 @@ export class SampleRequestAiAssistantPage extends BasePage {
         await trigger.click({ timeout: 10_000 });
       }
       const options = this.locators.option();
-      await options.first().waitFor({ state: 'visible', timeout: 10_000 });
-      await this.page.waitForTimeout(500);
+      await waitForSettledList(options, 10_000);
       const texts = (await options.allInnerTexts()).map((t) => t.trim());
       const i = Math.max(
         0,
@@ -481,9 +480,7 @@ export class SampleRequestAiAssistantPage extends BasePage {
       timeout: 30_000,
     });
     await this.locators.currentAsk.getByRole('combobox').first().click();
-    await expect(this.locators.option().first()).toBeVisible();
-    // Let the list finish rendering (same settle-wait as the pickers).
-    await this.page.waitForTimeout(500);
+    await waitForSettledList(this.locators.option());
     return (await this.locators.option().allInnerTexts()).map((t) => t.replace(/\s+/g, ' ').trim());
   }
 

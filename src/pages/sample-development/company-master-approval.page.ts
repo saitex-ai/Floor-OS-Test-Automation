@@ -70,17 +70,16 @@ export class CompanyMasterApprovalPage extends BasePage {
   }
 
   /**
-   * Picks the first option of a Radix select. The short settle wait is the
-   * same one CreateSampleRequestPage.pick() documents: clicking while the
-   * popover is still mounting can miss.
+   * Picks the first option of a Radix select. A click while the popover is
+   * still mounting can miss, so open-and-pick is retried until the select
+   * shows a value.
    */
   private async pickFirst(combo: Locator): Promise<void> {
-    await combo.click();
-    const first = this.locators.option().first();
-    await first.waitFor({ state: 'visible' });
-    await this.page.waitForTimeout(300);
-    await first.click();
-    await expect(combo).not.toHaveText(/Select|^$/);
+    await expect(async () => {
+      if (!(await this.locators.option().first().isVisible())) await combo.click();
+      await this.locators.option().first().click({ timeout: 5_000 });
+      await expect(combo).not.toHaveText(/Select|^$/, { timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
   }
 
   /**

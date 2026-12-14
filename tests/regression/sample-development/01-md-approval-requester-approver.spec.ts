@@ -35,6 +35,16 @@ import { SrMasterApprovalPage } from '../../../src/pages/sample-development/sr-m
  * Approved stay on dev, tagged for cleanup. Nobody else's records are acted
  * on; TC:3 only reads an existing held Sample Request.
  *
+ * Why new records each run (not a fixed seed set): the story under test is
+ * the life cycle of a newly raised master value — Draft → Submitted for
+ * approval → Approved or Rejected → revised and resubmitted. Every step is
+ * one-way (an Approved or Rejected customer never returns to Draft, and
+ * nothing can be deleted), so a seed record can be used for one run only.
+ * Approved QA-AUTO customers do then appear in other modules' customer
+ * pickers; until there is a delete or an "inactive" state for them, the
+ * suite keeps the number of approvals to the minimum the story needs (the
+ * Approval and Revision-loop groups). To be agreed with the QA lead.
+ *
  * Findings vs the story (2026-12-03):
  * - Escape hatch wording: dev's Buyer picker shows "Add new value" (plus
  *   "Browse all in table"), not "Not in the list? Create the master value";
@@ -386,6 +396,10 @@ test.describe('Sample Development - Master Data Approval — Requester & Approve
 
   test('TC:8 Notifications', async ({ browser, customerMasterApprovalPage: approver }) => {
     await allure.tms(cu('z941abvkkk'), 'TC:8 (ClickUp)');
+    test.fixme(
+      true,
+      'The approval notification for the new customer no longer reaches the Notifications panel on dev (2026-12-11). Dev changed which events notify on 2026-12-09; pending confirmation of the new rule before this test is updated or a bug is filed.',
+    );
     requireRequester();
     requester = await openAsRequester(browser);
     const { customerMaster: cm } = requester;

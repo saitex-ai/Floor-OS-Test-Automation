@@ -112,14 +112,13 @@ export class CustomerEscapeHatchPage extends BasePage {
     await expect(this.locators.newCustomerHeading).toBeVisible();
   }
 
+  /** Picks the first option of a Radix select, retrying open-and-pick until it takes. */
   private async pickFirst(combo: Locator): Promise<void> {
-    await combo.click();
-    const first = this.locators.selectOption().first();
-    await first.waitFor({ state: 'visible' });
-    // Same settle wait CreateSampleRequestPage.pick() documents for Radix selects.
-    await this.page.waitForTimeout(300);
-    await first.click();
-    await expect(combo).not.toHaveText(/^Select/);
+    await expect(async () => {
+      if (!(await this.locators.selectOption().first().isVisible())) await combo.click();
+      await this.locators.selectOption().first().click({ timeout: 5_000 });
+      await expect(combo).not.toHaveText(/^Select/, { timeout: 2_000 });
+    }).toPass({ timeout: 30_000 });
   }
 
   /** Fills the minimum the form needs: Prefix ID, Customer Name, Country, Currency. */

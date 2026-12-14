@@ -36,6 +36,14 @@ import { CustomerEscapeHatchPage } from '../../../src/pages/sample-development/c
  * - Inactive, non-default companies "QA-AUTO MDA02 Company <code>" (TC:04,
  *   TC:05) — the suite's own, so flipping their switch touches nobody.
  *
+ * Why new records each run (not a fixed seed set): the story is about how a
+ * *new* master value is created under each setting of the company switch,
+ * and a raised customer's state change is one-way (no delete, no return to
+ * Draft), so seed records would only last one run. The companies are created
+ * inactive and non-default so no user falls under them and they never show
+ * in company pickers; the customers stay Draft (never approved here), so they
+ * don't reach other modules' customer pickers. To be agreed with the QA lead.
+ *
  * App vs. ClickUp wording (asserted as the app has it, not bugs):
  * - The escape hatch is "Add new value" under "No buyers match." (ClickUp:
  *   "Not in the list? Create the master value"); it opens the Customer Master
