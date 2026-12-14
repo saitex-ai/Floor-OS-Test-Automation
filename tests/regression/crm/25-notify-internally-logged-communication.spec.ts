@@ -216,7 +216,10 @@ test.describe('CRM - Notify Internally about a Logged Communication', () => {
 
     await test.step('The specific logged communication opens directly, no manual searching', async () => {
       await expect(page.getByRole('heading', { name: title })).toBeVisible();
-      await expect(page.getByText(/^Logged Communication LC-\d{4}-\d{4}/)).toBeVisible();
+      // Dev no longer shows the "Logged Communication LC-…" number on the detail
+      // view (2026-12-14); the detail's own Notify Internally action proves the
+      // deep link landed on the log itself, not on the list.
+      await expect(page.getByRole('button', { name: 'Notify Internally' })).toBeVisible();
     });
   });
 
