@@ -33,7 +33,11 @@ export class ShellLoginPage extends BasePage {
     // password"). Checked as "not empty" so the password never appears in an
     // error message or trace.
     await expect(l.passwordInput).not.toHaveValue('');
-    await l.submitButton.click();
+    // Submit with Enter rather than clicking Sign In: on uat (2026-12-12) the
+    // button keeps jumping between two layout positions, so a click never
+    // passes Playwright's "stable" check and every login timed out. A person
+    // clicking isn't affected; Enter submits the same form on dev and uat.
+    await l.passwordInput.press('Enter');
 
     // Keycloak (now under /auth/realms/…) redirects back to the shell
     // immediately, but the token exchange that follows is still async — wait

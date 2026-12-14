@@ -66,6 +66,14 @@
 /src/locators/master-data/             @sathishnagarajanQAlead
 /src/fixtures/master-data.fixtures.ts  @sathishnagarajanQAlead
 
+# Product (garment Products app)
+/tests/regression/product/         @sathishnagarajanQAlead
+/tests/sanity/product/             @sathishnagarajanQAlead
+/tests/smoke/product/              @sathishnagarajanQAlead
+/src/pages/product/                @sathishnagarajanQAlead
+/src/locators/product/             @sathishnagarajanQAlead
+/src/fixtures/product.fixtures.ts  @sathishnagarajanQAlead
+
 # Shared framework internals (config, shell login, base classes, CI) —
 # changes here affect every module, so review as a team rather than
 # routing to one owner.

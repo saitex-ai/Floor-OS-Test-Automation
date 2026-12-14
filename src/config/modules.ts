@@ -9,7 +9,7 @@
  * user.
  *
  * One QA owns one module end to end: `tests/<id>/`, `src/pages/<id>/`,
- * `src/fixtures/<id>.fixtures.ts`. Adding a 9th module means adding one
+ * `src/fixtures/<id>.fixtures.ts`. Adding a module means adding one
  * entry here plus that module's own files — nothing shared gets touched,
  * so modules never collide with each other in a PR.
  */
@@ -23,6 +23,7 @@ export const MODULE_IDS = [
   'bom',
   'sample-development',
   'master-data',
+  'product',
 ] as const;
 
 export type ModuleId = (typeof MODULE_IDS)[number];
@@ -65,5 +66,14 @@ export const MODULES: Record<ModuleId, ModuleConfig> = {
     label: 'Master Data',
     path: '/master-data',
     envPrefix: 'MASTER_DATA',
+  },
+  // The garment Products app (Product → Products, the "+ New product"
+  // wizard). The shell mounts it at /product-garment; Mill's own products
+  // are a separate app and stay under the mill module.
+  product: {
+    id: 'product',
+    label: 'Product',
+    path: '/product-garment',
+    envPrefix: 'PRODUCT',
   },
 };
