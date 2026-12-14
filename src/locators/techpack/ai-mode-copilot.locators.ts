@@ -9,10 +9,11 @@ import { type Locator, type Page } from '@playwright/test';
  * uat, 2026-10-23 and 2026-10-30. The screen has three states:
  *
  * 1. **Landing.** A drop zone (`button "Add reference photos or tech pack
- *    files"`) that lists attached files as list items (name, size, "header
- *    comes from this one" / "Take the header from this", "Remove <name>"), a
- *    description box, Voice input, the "Add files" (+) menu, the "What to
- *    create" radios and "Generate".
+ *    files"`, "Add techpack files" once File Extract is picked) that lists
+ *    attached documents under "Staged documents" (name, size, "Remove
+ *    <name>"; with two or more, a pressed "Take the header from <name>" marks
+ *    the header source), a description box, Dictate and Voice chat, the "Add
+ *    files" (+) menu, the "What to create" tabs and "Generate" (2026-12-01).
  * 2. **Chat** (`?cid=<id>`, after Generate with a document). A "Progress"
  *    region (01 Upload … 04 Open draft), the conversation, and the
  *    assistant's cards as list items: an optional "A few items aren’t in
@@ -49,8 +50,9 @@ export class AiModeCopilotLocators {
 
   // Landing: description, voice, menu, options, Generate
   readonly descriptionInput: Locator;
-  readonly voiceInputButton: Locator;
-  readonly stopVoiceInputButton: Locator;
+  readonly dictateButton: Locator;
+  readonly stopDictatingButton: Locator;
+  readonly voiceChatButton: Locator;
   readonly addFilesButton: Locator;
   readonly addFilesOrPhotosMenuItem: Locator;
   readonly createVisualizeMenuItem: Locator;
@@ -61,6 +63,8 @@ export class AiModeCopilotLocators {
   readonly openMenu: Locator;
   /** The open (sub)menu's items that aren't disabled. */
   readonly enabledMenuItems: Locator;
+  /** Create Visualize's placeholder item while its techpack list loads. */
+  readonly loadingTechpacksMenuItem: Locator;
   readonly whatToCreateGroup: Locator;
   readonly generateButton: Locator;
   readonly generatingButton: Locator;
@@ -138,7 +142,9 @@ export class AiModeCopilotLocators {
       .getByRole('link', { name: 'Tech Pack & BOM' });
     this.closeButton = main.getByRole('button', { name: 'Close' });
 
-    this.dropzone = page.getByRole('button', { name: 'Add reference photos or tech pack files' });
+    this.dropzone = page.getByRole('button', {
+      name: /^Add (reference photos or tech pack files|techpack files)$/,
+    });
     this.fileInput = page.locator('input[type="file"]').first();
     this.emptyDropzoneText = page.getByText('Drop your files here to start creating.');
     this.moreFilesDropzoneText = page.getByText('Drop more files here, or use + to add them.');
@@ -161,8 +167,9 @@ export class AiModeCopilotLocators {
     );
 
     this.descriptionInput = page.getByRole('textbox', { name: /Describe what you/ });
-    this.voiceInputButton = page.getByRole('button', { name: 'Voice input', exact: true });
-    this.stopVoiceInputButton = page.getByRole('button', { name: 'Stop voice input' });
+    this.dictateButton = page.getByRole('button', { name: 'Dictate', exact: true });
+    this.stopDictatingButton = page.getByRole('button', { name: 'Stop dictating' });
+    this.voiceChatButton = page.getByRole('button', { name: 'Voice chat', exact: true });
     this.addFilesButton = page.getByRole('button', { name: 'Add files', exact: true });
     this.addFilesOrPhotosMenuItem = page.getByRole('menuitem', { name: 'Add files or photos' });
     this.createVisualizeMenuItem = page.getByRole('menuitem', { name: /^Create Visualize/ });
@@ -173,7 +180,10 @@ export class AiModeCopilotLocators {
     });
     this.openMenu = page.getByRole('menu').last();
     this.enabledMenuItems = this.openMenu.locator('[role="menuitem"]:not([aria-disabled="true"])');
-    this.whatToCreateGroup = page.getByRole('radiogroup', { name: 'What to create' });
+    this.loadingTechpacksMenuItem = this.openMenu.getByRole('menuitem', {
+      name: 'Loading tech packs…',
+    });
+    this.whatToCreateGroup = page.getByRole('tablist', { name: 'What to create' });
     this.generateButton = page.getByRole('button', { name: 'Generate', exact: true });
     this.generatingButton = page.getByRole('button', { name: 'Generating…' });
 
@@ -250,13 +260,18 @@ export class AiModeCopilotLocators {
   }
 
   /** The "Remove <file name>" button beside an attached file. */
+  /** With two or more documents staged, the pressed one is the header source. */
+  headerSourceButton(fileName: string): Locator {
+    return this.page.getByRole('button', { name: `Take the header from ${fileName}`, exact: true });
+  }
+
   removeFileButton(fileName: string): Locator {
     return this.page.getByRole('button', { name: `Remove ${fileName}`, exact: true });
   }
 
-  /** A "What to create" option: "Tech Pack", "Technical Drawing" or "3D Renders". */
+  /** A "What to create" tab: "Tech Pack", "Technical Drawing", "3D Renders" or "File Extract". */
   whatToCreate(option: string): Locator {
-    return this.whatToCreateGroup.getByRole('radio', { name: option });
+    return this.whatToCreateGroup.getByRole('tab', { name: option });
   }
 
   /**
