@@ -29,7 +29,18 @@ export const CRM_MENTION_TYPES = {
 
 const MENTION_TYPE_KEYS: readonly string[] = Object.values(CRM_MENTION_TYPES);
 
-/** How long to wait for a notification that should NOT come before calling it absent. */
+/**
+ * How long to wait for a notification that should NOT come before calling it absent.
+ *
+ * A fixed wait is deliberate here: an absence can't be polled for, because there
+ * is no event to wait on. Notifications are written asynchronously by the
+ * notification service after the action's API has already returned, so checking
+ * straight away would pass even if a wrong notification turned up a few seconds
+ * later. 20 s is a margin, not a measured delivery time. The positive check
+ * (`expectMentionNotification`) polls instead and returns as soon as the row
+ * appears. Shorten this once delivery times on dev/UAT are measured and reliably
+ * lower.
+ */
 const SETTLE_MS = 20_000;
 
 /**
