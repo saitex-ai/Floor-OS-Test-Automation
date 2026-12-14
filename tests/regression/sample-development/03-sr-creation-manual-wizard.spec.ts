@@ -1,7 +1,7 @@
 import * as fs from 'fs';
 import * as path from 'path';
 import * as allure from 'allure-js-commons';
-import { test, expect } from '../../../src/fixtures/sample-development.fixtures';
+import { test, expect } from '../../../src/fixtures/sample-development-sprint1.fixtures';
 import { authFile } from '../../../src/fixtures/auth-setup';
 import {
   SrManualWizardPage,

@@ -1,5 +1,5 @@
 import * as allure from 'allure-js-commons';
-import { test, expect } from '../../../src/fixtures/sample-development.fixtures';
+import { test, expect } from '../../../src/fixtures/sample-development-sprint1.fixtures';
 import { SampleRequestDetailPage } from '../../../src/pages/sample-development/sample-request-detail.page';
 import { SampleRequestListTablePage } from '../../../src/pages/sample-development/sample-request-list-table.page';
 

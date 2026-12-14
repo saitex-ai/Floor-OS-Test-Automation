@@ -1,5 +1,5 @@
 import * as allure from 'allure-js-commons';
-import { test, expect } from '../../../src/fixtures/sample-development.fixtures';
+import { test, expect } from '../../../src/fixtures/sample-development-sprint1.fixtures';
 import {
   SR_STATUS_LABELS,
   type SrStatus,

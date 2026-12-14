@@ -1,6 +1,6 @@
 import * as allure from 'allure-js-commons';
 import type { Browser } from '@playwright/test';
-import { test, expect } from '../../../src/fixtures/sample-development.fixtures';
+import { test, expect } from '../../../src/fixtures/sample-development-sprint1.fixtures';
 import { loginAsUser, userCredentials } from '../../../src/fixtures/multi-user';
 import type { ModuleCredentials } from '../../../src/config/env';
 import { SrPermissionsPage } from '../../../src/pages/sample-development/sr-permissions.page';

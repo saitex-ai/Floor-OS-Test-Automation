@@ -1,6 +1,6 @@
 import * as allure from 'allure-js-commons';
 import type { Browser } from '@playwright/test';
-import { test } from '../../../src/fixtures/sample-development.fixtures';
+import { test } from '../../../src/fixtures/sample-development-sprint1.fixtures';
 import { loginAsUser, userCredentials } from '../../../src/fixtures/multi-user';
 import { CompanyMasterApprovalPage } from '../../../src/pages/sample-development/company-master-approval.page';
 import { CustomerEscapeHatchPage } from '../../../src/pages/sample-development/customer-escape-hatch.page';
