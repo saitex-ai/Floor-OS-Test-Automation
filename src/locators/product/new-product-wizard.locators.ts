@@ -22,6 +22,12 @@ export class NewProductWizardLocators {
   readonly itemNameInput: Locator;
   readonly productClassGroup: Locator;
 
+  /**
+   * The "SKU axes" picker on step 7 (reads "0 selected"); opens the
+   * Suggestions list of axes, each named "<name> <code>" ("Size size").
+   */
+  readonly skuAxesPicker: Locator;
+  /** The attached axes, one chip per axis, under the picker. */
   readonly skuAxesGroup: Locator;
   readonly skuCodes: Locator;
 
@@ -43,6 +49,7 @@ export class NewProductWizardLocators {
     this.itemNameInput = page.getByRole('textbox', { name: 'Item name' });
     this.productClassGroup = page.getByRole('group', { name: 'Product class' });
 
+    this.skuAxesPicker = main.getByRole('button', { name: 'SKU axes', exact: true });
     this.skuAxesGroup = page.getByRole('group', { name: 'SKU axes' });
     this.skuCodes = page.getByRole('region', { name: 'SKU codes' });
 
@@ -82,7 +89,7 @@ export class NewProductWizardLocators {
     return this.page.getByRole('region', { name: purpose });
   }
 
-  /** An axis chip on SKU axes, e.g. "Size". */
+  /** An attached axis's chip on SKU axes, e.g. "Size". */
   axisChip(axis: string): Locator {
     return this.skuAxesGroup.getByRole('button', { name: axis, exact: true });
   }

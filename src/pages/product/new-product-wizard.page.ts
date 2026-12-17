@@ -27,11 +27,15 @@ export interface CoreDetails {
  *
  * - **Continue on step 1 saves a Draft** (the URL gains `?draft=<id>`), so
  *   only call continueToStep() when the test means to create a record.
- * - **Six mandatory fields:** Product class (Finished Good is preselected),
- *   Item name, Collection, Product type, a unit for every ticked Item type
- *   (Inventory and Sales are ticked by default) and one SKU axis value.
- *   Create bounces back to the first step with a missing field
+ * - **Six mandatory fields**, counted on the rail. Product class (Finished
+ *   Good is preselected), Item name, Collection and Product type make 4/6;
+ *   the units for the ticked Item types (Inventory and Sales by default)
+ *   make 6/6. Create bounces back to the first step with a missing field
  *   ("Required: Product type").
+ * - **SKU axes is optional** since dev's 2026-12-15 build (a client-requested
+ *   change): axes are picked from a "SKU axes" search picker instead of
+ *   chips, and with no axis the product gets one SKU. Once an axis is
+ *   picked, no SKU is created until it has a value.
  * - **Once the product has SKUs it can't be discarded** ("This draft has
  *   SKUs, so it cannot be discarded"), so a created product stays on the
  *   environment. Name it so it's recognisable as test data.
@@ -110,14 +114,27 @@ export class NewProductWizardPage extends BasePage {
   }
 
   /**
-   * Attaches an axis and ticks one of its values. Each tick saves to the
-   * server, so wait for the checkbox state (and the SKU count) to settle
-   * rather than using check(), which reads the state too early.
+   * Picks an axis in the "SKU axes" picker and ticks one of its values.
+   * `axisOption` matches the axis's option, "<name> <code>"; the default
+   * matches a one-word code ("Size size"), not "Size – Fabric size-fab".
+   * Each pick and tick saves to the server, so wait for the chip, the
+   * checkbox and the SKU count to settle rather than using check(), which
+   * reads the state too early.
    */
-  async attachAxisValue(axis: string, value: string): Promise<void> {
+  async attachAxisValue(
+    axis: string,
+    value: string,
+    axisOption: RegExp = new RegExp(`^${axis} \\S+$`),
+  ): Promise<void> {
+    // The step shows "Loading" until its axes arrive.
+    await expect(this.locators.skuAxesPicker).toBeVisible({ timeout: 20_000 });
     const chip = this.locators.axisChip(axis);
-    if ((await chip.getAttribute('aria-pressed')) !== 'true') await chip.click();
-    await expect(chip).toHaveAttribute('aria-pressed', 'true');
+    if (!(await chip.isVisible())) {
+      await this.locators.skuAxesPicker.click();
+      await this.locators.option(axisOption).click();
+      if (await this.locators.suggestions.isVisible()) await this.page.keyboard.press('Escape');
+    }
+    await expect(chip).toHaveAttribute('aria-pressed', 'true', { timeout: 15_000 });
     const checkbox = this.locators.axisValue(axis, value);
     await expect(checkbox).toBeEnabled({ timeout: 20_000 });
     if ((await checkbox.getAttribute('aria-checked')) !== 'true') await checkbox.click();
