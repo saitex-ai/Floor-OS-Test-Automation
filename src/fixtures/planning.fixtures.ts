@@ -13,6 +13,8 @@ import { OperatorProfilePage } from '../pages/planning/operator-profile.page';
 import { MachinesListPage } from '../pages/planning/machines-list.page';
 import { MachineFormPage } from '../pages/planning/machine-form.page';
 import { FacilityFormPage } from '../pages/planning/facility-form.page';
+import { FacilitiesListPage } from '../pages/planning/facilities-list.page';
+import { FacilityDetailPage } from '../pages/planning/facility-detail.page';
 import { ActivitiesListPage } from '../pages/planning/activities-list.page';
 import { ActivityFormPage } from '../pages/planning/activity-form.page';
 import { DifficultyGradeListPage } from '../pages/planning/difficulty-grade-list.page';
@@ -47,6 +49,8 @@ interface PlanningFixtures {
   machinesListPage: MachinesListPage;
   machineFormPage: MachineFormPage;
   facilityFormPage: FacilityFormPage;
+  facilitiesListPage: FacilitiesListPage;
+  facilityDetailPage: FacilityDetailPage;
   activitiesListPage: ActivitiesListPage;
   activityFormPage: ActivityFormPage;
   difficultyGradeListPage: DifficultyGradeListPage;
@@ -138,6 +142,12 @@ export const test = base.extend<PlanningFixtures, PlanningWorkerFixtures>({
 
   facilityFormPage: async ({ page }, use) => {
     await use(new FacilityFormPage(page));
+  },
+  facilitiesListPage: async ({ page }, use) => {
+    await use(new FacilitiesListPage(page));
+  },
+  facilityDetailPage: async ({ page }, use) => {
+    await use(new FacilityDetailPage(page));
   },
 
   activitiesListPage: async ({ page }, use) => {
