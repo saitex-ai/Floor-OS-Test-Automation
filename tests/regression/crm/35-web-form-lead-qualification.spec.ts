@@ -436,8 +436,9 @@ test.describe('CRM - [Origin Type = Web Form] Lead Qualification', () => {
     });
 
     await test.step('The review lists department, manager, score and a timestamp — and survives a reload', async () => {
-      // The row shows the selected Manager only; there is no separate
-      // "author" — and Managers' notification isn't checked here.
+      // The row shows the Manager only; there is no separate "author". A
+      // review that mentions nobody sends no notification (checked in
+      // 40-crm-mention-notifications.spec.ts TC:6).
       await lq.expectReviewRowVisible(review);
       expect(await lq.newestReviewSavedTimestamp()).toMatch(/^Saved \d/);
       await lq.reloadOnTab();

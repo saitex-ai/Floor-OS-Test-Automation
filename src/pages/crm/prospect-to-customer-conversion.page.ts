@@ -13,14 +13,13 @@ const CUSTOMER_DETAIL_PATH = (customerId: string) => `/crm/customers/${customerI
 const CUSTOMER_DETAIL_URL = /\/crm\/customers\/([0-9a-f-]+)$/;
 
 /**
- * How long expectNoRepeatConversionNotification() waits before checking
- * that a later order did NOT produce a second conversion notification.
- * Absence can't be polled for, so this is a deliberate fixed wait: the
- * first order's notification was observed to arrive within a few seconds
- * on dev, so 15s is generous. Caveat: a repeat notification that arrives
- * AFTER this window would go unnoticed and the check would still pass.
+ * How long expectNoConversionNotification() waits before checking that no
+ * conversion notification arrived. Absence can't be polled for, so this is
+ * a deliberate fixed wait: when dev still sent one (until 2026-12-08) it
+ * arrived within a few seconds. Caveat: one arriving after this window
+ * would go unnoticed.
  */
-const NO_REPEAT_NOTIFICATION_SETTLE_MS = 15_000;
+const NO_NOTIFICATION_SETTLE_MS = 20_000;
 
 /**
  * "Prospect to Customer Conversion (1st Ever Sample Order)" (CRM, Sprint 5).
@@ -147,42 +146,16 @@ export class ProspectToCustomerConversionPage extends BasePage {
   }
 
   /**
-   * Exactly one Prospect -> Customer conversion notification exists for
-   * this Customer, naming `orderNo` as the triggering Sales Order.
-   * Notifications are generated asynchronously, so this re-opens the panel
-   * (fresh page load) until it shows up.
+   * No Prospect -> Customer conversion notification exists for this
+   * Customer. Since the 2026-12-08 build CRM notifies only on Marked Trend
+   * comment mentions and Manager's review mentions, so a conversion (first
+   * order or any later one) sends none.
    */
-  async expectSingleConversionNotification(customerId: string, orderNo: string): Promise<void> {
-    const notifications = this.locators.conversionNotifications(customerId);
-    await expect(async () => {
-      await this.openCustomerDetail(customerId);
-      await this.openNotificationPanel();
-      await expect(notifications).toHaveCount(1, { timeout: 5_000 });
-    }).toPass({ timeout: 60_000, intervals: [2_000, 5_000] });
-    await expect(notifications).toContainText(
-      `first ever Sales Order ${orderNo} has come in Floor OS`,
-    );
-  }
-
-  /**
-   * After a LATER order (`laterOrderNo`) for an already-converted Customer:
-   * still exactly one conversion notification (the first order's), and none
-   * naming the later order. Absence can't be polled for, so this first
-   * waits out NO_REPEAT_NOTIFICATION_SETTLE_MS — see its caveat: a repeat
-   * arriving after that window would not be caught.
-   */
-  async expectNoRepeatConversionNotification(
-    customerId: string,
-    firstOrderNo: string,
-    laterOrderNo: string,
-  ): Promise<void> {
-    // Deliberate fixed wait — see NO_REPEAT_NOTIFICATION_SETTLE_MS.
-    await this.page.waitForTimeout(NO_REPEAT_NOTIFICATION_SETTLE_MS);
+  async expectNoConversionNotification(customerId: string): Promise<void> {
+    // Deliberate fixed wait — see NO_NOTIFICATION_SETTLE_MS.
+    await this.page.waitForTimeout(NO_NOTIFICATION_SETTLE_MS);
     await this.openCustomerDetail(customerId);
     await this.openNotificationPanel();
-    const notifications = this.locators.conversionNotifications(customerId);
-    await expect(notifications).toHaveCount(1);
-    await expect(notifications).toContainText(`Sales Order ${firstOrderNo} `);
-    await expect(notifications.filter({ hasText: laterOrderNo })).toHaveCount(0);
+    await expect(this.locators.conversionNotifications(customerId)).toHaveCount(0);
   }
 }

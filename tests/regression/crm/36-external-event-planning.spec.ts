@@ -419,9 +419,9 @@ test.describe('CRM - External Event Planning (Sprint 5)', () => {
 
   test('TC:14 Verify Manager Notification and Audit Trail on To Attend', async () => {
     await allure.tms('https://app.clickup.com/t/z941abyq7z', 'TC:14 (ClickUp)');
-    test.fixme(
+    test.skip(
       true,
-      `Needs a To Attend transition (${NO_FRESH_PLANNING_EVENT}); the manager email needs a mailbox this suite cannot read, and dev has no per-event activity/audit log (System shows only Updated On/By).`,
+      `CRM sends no notification for marking an event To Attend since 2026-12-08: only Marked Trend comment mentions and Manager’s review mentions notify. The audit-trail part still needs a To Attend transition (${NO_FRESH_PLANNING_EVENT}), and dev has no per-event activity/audit log (System shows only Updated On/By).`,
     );
   });
 

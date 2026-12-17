@@ -128,3 +128,14 @@ Before trusting a pass/fail from `18-qualified-lead-to-prospect.spec.ts`,
 run it against a live `tilt up` stack or dev, fix locators to match what's
 actually rendered, and update this note the way `create-contact.md` and
 `create-customer.md` were updated after their own first live runs.
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                           |
+| ---- | ------------------------------------------------------------------------ |
+| TC:2 | Skipped: the Qualified Lead → Prospect conversion sends no notification. |
+| TC:3 | Skipped: there is no notification to follow.                             |
+| TC:4 | Still skipped (ClickUp skip); there is also no email to click.           |
+| TC:5 | Still `test.fixme` (needs Sample Requests); only the stage matters now.  |

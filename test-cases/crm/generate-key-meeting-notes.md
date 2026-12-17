@@ -107,3 +107,11 @@ Re-verified live on Dev; TC:7 (here) and Notify Key Meeting Notes TC:3/TC:4 were
 
 - **Notify Internally** is unchanged in shape (Managers / Executives pickers, "Send notifications"), but both lists are now populated on Dev, so a real send is tested: empty send → "Select at least one Manager or Executive"; valid send → "Notifications sent — <names>".
 - **Notify the Customer** changed from a pre-filled "Customer" combobox with "Send notifications" into an **Outlook hand-off**: dialog "Notify <Customer name>" ("Composing continues in Outlook."), From = logged-in user, required **To** (Customer's email under "Customer", Contacts' emails under "Contacts"), optional **Cc** (CRM Managers), button **"Send notification"**. Empty send → "Select at least one email address". Valid send → Outlook compose opens in a new tab (to the selected email, subject "Key Meeting Notes shared: <note title>", notes in the body), toast "Redirected to Outlook", dialog closes.
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                                                                                                                                                                                 |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TC:7 | "Notify Internally" still exists and still toasts "Notifications sent — <name>"; it is now sent to Alice Planner (the signed-in user) and no notification is delivered. "Notify the Customer" (Outlook hand-off) is unchanged. |

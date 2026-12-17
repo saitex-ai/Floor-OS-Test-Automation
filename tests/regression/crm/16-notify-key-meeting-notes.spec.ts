@@ -12,12 +12,12 @@ import { test, expect } from '../../../src/fixtures/crm.fixtures';
  * here needs a real live run before it's trusted the way
  * create-contact.spec.ts and create-customer.spec.ts now are.
  *
- * TC:1 only covers the in-app half of "system and email notification" —
- * there's no test-mailbox integration in this framework, so the email half
- * is a documented gap rather than a false pass (see
- * notify-key-meeting-notes.md). TC:5 and TC:6 are `test.fixme()`'d — both
- * need environment/fixture state (a zero-recipient Customer, a second
- * unauthorized test identity) this repo doesn't have yet.
+ * Since the 2026-12-08 build CRM sends in-app + email notifications only
+ * for an @mention in a Marked Trend comment or a Manager's review (see
+ * 40-crm-mention-notifications.spec.ts). So TC:1 and TC:3 assert that no
+ * notification is sent (TC:3 still exercises "Notify Internally", which
+ * still toasts "Notifications sent"), and TC:2, TC:4, TC:5 and TC:6 are
+ * skipped: they test a notification that no longer exists.
  */
 test.describe('CRM - Notify about a Key Meeting Notes', () => {
   test.beforeEach(async () => {
@@ -48,17 +48,8 @@ test.describe('CRM - Notify about a Key Meeting Notes', () => {
       referredBy: 'Jordan Smith',
       crmStage: 'Lead',
     });
-    // Confirmed against the running app + source (svc-notification's
-    // registry — recipientsForEmails resolves from
-    // `crm.account_assignee.employee`): automatic in-app notifications on
-    // this record go to the CUSTOMER'S OWN ASSIGNEES, not broadly to every
-    // CRM user. A customer with none configured gets zero recipients and
-    // therefore zero notifications — not a missing feature, an empty
-    // audience. "Alice" (this suite's logged-in test user — see
-    // auth-setup.ts) is herself a seeded employee in the "Sewing"
-    // department, so assigning her here is what lets TC:1/TC:2 see the
-    // notification land in their OWN Inbox.
-    await createCustomerPage.addBusinessProcessWithAssignee('Sewing', 'Alice');
+    // Create Customer no longer has a Departments & Assignees section
+    // (removed on dev), so the customer is saved without assignees.
     await createCustomerPage.save();
     // A plain `.isVisible()` doesn't wait — it raced ahead of the
     // duplicate-check API response under 5-way parallel load (confirmed:
@@ -95,6 +86,7 @@ test.describe('CRM - Notify about a Key Meeting Notes', () => {
     createCustomerPage,
     keyMeetingNotesPage,
     page,
+    crmNotifications,
   }) => {
     await allure.tms('https://app.clickup.com/t/z941abtg98', 'TC:1 (ClickUp)');
     // Real AI generation against a local model — confirmed 6-10s+ per
@@ -102,51 +94,31 @@ test.describe('CRM - Notify about a Key Meeting Notes', () => {
     // concurrent workers (see 14-generate-key-meeting-notes.spec.ts).
     test.slow();
 
-    const { title } = await createKeyMeetingNotesRecord(
-      createCustomerPage,
-      keyMeetingNotesPage,
-      page,
-    );
+    const mark = await crmNotifications.mark();
+    await createKeyMeetingNotesRecord(createCustomerPage, keyMeetingNotesPage, page);
 
-    // Email dispatch isn't independently verifiable in this environment
-    // (no test-mailbox integration) — only the in-app half is asserted.
-    await test.step('An in-app notification is dispatched for the new record', async () => {
-      await keyMeetingNotesPage.openNotificationsPanel();
-      await keyMeetingNotesPage.expectNotificationVisible(title);
+    // Since the 2026-12-08 build CRM notifies only on Marked Trend comment
+    // mentions and Manager's review mentions: creating Key Meeting Notes
+    // sends no in-app or email notification (the API carries the email
+    // recipients, so both halves are covered by one check).
+    await test.step('No in-app or email notification is sent for the new Key Meeting Notes', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
     });
   });
 
-  test('TC:2 Verify deep-link redirection from in-app notifications', async ({
-    createCustomerPage,
-    keyMeetingNotesPage,
-    page,
-  }) => {
+  test('TC:2 Verify deep-link redirection from in-app notifications', async () => {
     await allure.tms('https://app.clickup.com/t/z941abtg99', 'TC:2 (ClickUp)');
-    // Real AI generation against a local model — confirmed 6-10s+ per
-    // call, well past the default per-test budget, especially under
-    // concurrent workers (see 14-generate-key-meeting-notes.spec.ts).
-    test.slow();
-
-    const { title } = await createKeyMeetingNotesRecord(
-      createCustomerPage,
-      keyMeetingNotesPage,
-      page,
+    test.skip(
+      true,
+      'CRM sends no notification for Key Meeting Notes, so there is no notification deep link to follow since 2026-12-08: only Marked Trend comment mentions and Manager’s review mentions notify.',
     );
-
-    await test.step('Open the notification and follow its deep link', async () => {
-      await keyMeetingNotesPage.openNotificationsPanel();
-      await keyMeetingNotesPage.openNotification(title);
-    });
-
-    await test.step('The correct Key Meeting Notes record opens directly', async () => {
-      await keyMeetingNotesPage.expectDetailSectionsVisible();
-    });
   });
 
   test('TC:3 Verify manual re-triggering of repeat notifications', async ({
     createCustomerPage,
     keyMeetingNotesPage,
     page,
+    crmNotifications,
   }) => {
     await allure.tms('https://app.clickup.com/t/z941abtg9a', 'TC:3 (ClickUp)');
     // Real AI generation against a local model — confirmed 6-10s+ per
@@ -161,104 +133,46 @@ test.describe('CRM - Notify about a Key Meeting Notes', () => {
     );
     await keyMeetingNotesPage.openDetailFromHistory(title);
 
-    // Confirmed live (2026-10-15): Managers/Executives are now seeded on
-    // dev, so "Notify Internally" can be sent for real — the manual
-    // re-trigger this TC is about. (Until then this used "Notify the
-    // Customer", which is now an Outlook hand-off rather than a dispatch.)
-    await test.step('Send "Notify Internally" to a Manager', async () => {
-      await keyMeetingNotesPage.sendInternalNotificationTo('CRM Manager');
+    // The "Notify Internally" dialog still exists and still toasts
+    // "Notifications sent — <name>". Since the 2026-12-08 build CRM
+    // notifies only on Marked Trend comment mentions and Manager's review
+    // mentions, so nothing is delivered. Alice (the signed-in user) is the
+    // recipient, so her own feed shows whether anything arrives.
+    const mark = await crmNotifications.mark();
+    await test.step('Send "Notify Internally" to Alice Planner', async () => {
+      await keyMeetingNotesPage.sendInternalNotificationTo('Alice Planner');
     });
 
-    await test.step('Manually re-trigger it: delivered again to the configured recipient', async () => {
-      await keyMeetingNotesPage.sendInternalNotificationTo('CRM Manager');
+    await test.step('Send it again (manual re-trigger)', async () => {
+      await keyMeetingNotesPage.sendInternalNotificationTo('Alice Planner');
+    });
+
+    await test.step('No in-app or email notification is delivered for either send', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
     });
   });
 
-  test('TC:4 Verify audit history logging of notification dispatch events', async ({
-    createCustomerPage,
-    keyMeetingNotesPage,
-    page,
-  }) => {
+  test('TC:4 Verify audit history logging of notification dispatch events', async () => {
     await allure.tms('https://app.clickup.com/t/z941abtg9c', 'TC:4 (ClickUp)');
-    // Real AI generation against a local model — confirmed 6-10s+ per
-    // call, well past the default per-test budget, especially under
-    // concurrent workers (see 14-generate-key-meeting-notes.spec.ts).
-    test.slow();
-
-    const { title } = await createKeyMeetingNotesRecord(
-      createCustomerPage,
-      keyMeetingNotesPage,
-      page,
+    test.skip(
+      true,
+      'CRM sends no notification for Key Meeting Notes, so there is no notification dispatch to audit since 2026-12-08: only Marked Trend comment mentions and Manager’s review mentions notify.',
     );
-    await keyMeetingNotesPage.openDetailFromHistory(title);
-
-    await test.step('Trigger a notification (Notify Internally to a Manager)', async () => {
-      await keyMeetingNotesPage.sendInternalNotificationTo('CRM Manager');
-    });
-
-    await test.step('The audit history shows the notification event', async () => {
-      await keyMeetingNotesPage.expectAuditEntryVisible(/notif/i);
-    });
   });
 
-  test('TC:5 Verify system behavior when no recipients are configured', async ({
-    createCustomerPage,
-    keyMeetingNotesPage,
-    page,
-  }) => {
+  test('TC:5 Verify system behavior when no recipients are configured', async () => {
     await allure.tms('https://app.clickup.com/t/z941abtg9d', 'TC:5 (ClickUp)');
-
-    // Checked directly against the running app rather than assumed: opening
-    // "Notify Internally" for a customer with ZERO assignees renders the
-    // exact same dialog as one with assignees (empty Managers/Executives
-    // comboboxes, no distinct "no recipients configured" banner) — the two
-    // recipient concepts don't overlap. This dialog's pool is the
-    // Manager/Executive REALM ROLES (global, and itself empty on this dev
-    // realm — see TC:3's comment), not a given customer's assignees, so a
-    // zero-assignee customer changes nothing observable here. No warning
-    // to assert on means this genuinely isn't implemented yet, not a
-    // fixture gap this repo can work around.
-    test.fixme(
+    test.skip(
       true,
-      'No distinct "no recipients configured" state exists yet to assert on — confirmed against the running app, not assumed. See notify-key-meeting-notes.md.',
+      'CRM sends no notification for Key Meeting Notes, so a no-recipients state has nothing to warn about since 2026-12-08: only Marked Trend comment mentions and Manager’s review mentions notify.',
     );
-
-    const { title } = await createKeyMeetingNotesRecord(
-      createCustomerPage,
-      keyMeetingNotesPage,
-      page,
-    );
-    await keyMeetingNotesPage.openDetailFromHistory(title);
-    await keyMeetingNotesPage.notifyInternally();
-    await keyMeetingNotesPage.expectNoRecipientsWarningVisible();
   });
 
-  test('TC:6 Verify deep-link access security for unauthorized users', async ({
-    createCustomerPage,
-    keyMeetingNotesPage,
-    page,
-  }) => {
+  test('TC:6 Verify deep-link access security for unauthorized users', async () => {
     await allure.tms('https://app.clickup.com/t/z941abtg9f', 'TC:6 (ClickUp)');
-
-    // Needs a second, unauthorized test identity (a user genuinely without
-    // access to this record's Customer) — this suite's auth.setup.ts
-    // authenticates as a single seeded CRM test user, so there's no second
-    // identity to drive this with yet. See notify-key-meeting-notes.md.
-    test.fixme(
+    test.skip(
       true,
-      'No second (unauthorized) test identity configured in this suite to verify access denial — see notify-key-meeting-notes.md',
+      'CRM sends no notification for Key Meeting Notes, so there is no notification deep link to secure since 2026-12-08: only Marked Trend comment mentions and Manager’s review mentions notify.',
     );
-
-    const { customerId } = await createKeyMeetingNotesRecord(
-      createCustomerPage,
-      keyMeetingNotesPage,
-      page,
-    );
-    // TODO(CRM QA): once a second, unauthorized identity is available,
-    // capture the deep-link URL for this Customer's Key Meeting Notes
-    // record, sign in as that identity, open the link directly, and assert
-    // access is denied / the user is redirected rather than the record
-    // opening.
-    expect(customerId).toBeTruthy();
   });
 });

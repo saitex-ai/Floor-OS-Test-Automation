@@ -42,13 +42,14 @@ import { moduleCredentials } from '../../../src/config/env';
  * TC:2 is written as a real (non-fixme) test — it covers everything CRM
  * genuinely observes (stage flip Lead -> Qualified Lead, review records
  * staying intact post-conversion) but does NOT assert the ClickUp text's
- * "stage-log entry (actor/timestamp/trigger)", "notification is
- * broadcast", or "green completion banner naming the conversion date and
- * acting user" claims: all three were checked for directly (screenshots +
+ * "stage-log entry (actor/timestamp/trigger)" or "green completion banner naming the conversion date and
+ * acting user" claims: both were checked for directly (screenshots +
  * full-body text dumps immediately after conversion and polled for
- * several seconds after, on the Lead Qualification tab, the Customer's
- * Overview tab, and the shell's notification panel) and none were
- * observed anywhere. Same "real CRM-side coverage, documented partial"
+ * several seconds after, on the Lead Qualification tab and the Customer's
+ * Overview tab) and neither was observed anywhere. "Notification is
+ * broadcast" no longer applies: since the 2026-12-08 build CRM notifies
+ * only on Marked Trend comment mentions and Manager's review mentions, so
+ * TC:2 asserts that no notification is sent. Same "real CRM-side coverage, documented partial"
  * pattern as TC:3 in qualified-lead-to-prospect.page.ts/.md — treat this
  * TC's "✅" as "the real, CRM-observable slice", not full ClickUp-text
  * coverage. See test-cases/crm/lead-qualification-screen.md's Notes.
@@ -112,19 +113,26 @@ test.describe('CRM - Lead Qualification screen', () => {
       // Confirmed directly: resubmitting the top-of-form fields instead
       // creates a SECOND row for the same department. The real edit path
       // is the row's own "Edit review" button.
-      const updated = { score: 9, review: 'Updated after a follow-up call — recommend proceeding.' };
+      const updated = {
+        score: 9,
+        review: 'Updated after a follow-up call — recommend proceeding.',
+      };
       await lq.editMostRecentReview(updated);
       await lq.expectReviewCount(1);
       await lq.expectReviewRowVisible({ ...review, ...updated });
     });
   });
 
-  test('TC:2 Verify successful lead conversion by a Manager', async ({ page }) => {
+  test('TC:2 Verify successful lead conversion by a Manager', async ({
+    page,
+    crmNotifications,
+  }) => {
     await allure.tms('https://app.clickup.com/t/z941abvd72', 'TC:2 (ClickUp)');
 
     const customerId = await createFreshLeadCustomer(page);
     const lq = new LeadQualificationPage(page);
     await lq.openFromCustomerDetail(customerId);
+    const mark = await crmNotifications.mark();
 
     const review = {
       department: 'Fabric Mill',
@@ -147,11 +155,17 @@ test.describe('CRM - Lead Qualification screen', () => {
       await lq.expectReviewRowVisible(review);
     });
 
+    // Since the 2026-12-08 build CRM notifies only on Marked Trend comment
+    // mentions and Manager's review mentions. This review mentions nobody,
+    // so neither saving it nor converting the Lead sends a notification.
+    await test.step('No in-app or email notification is sent for the review or the conversion', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
+    });
+
     // Not asserted (checked for directly, not found anywhere — see class
     // doc above and test-cases/crm/lead-qualification-screen.md Notes):
-    // a stage-log entry naming actor/timestamp/trigger, an in-app
-    // notification, and a green completion banner naming the conversion
-    // date and acting user.
+    // a stage-log entry naming actor/timestamp/trigger, and a green
+    // completion banner naming the conversion date and acting user.
   });
 
   test('TC:3 Verify empty state for accounts with no Lead Qualification dossier', async ({

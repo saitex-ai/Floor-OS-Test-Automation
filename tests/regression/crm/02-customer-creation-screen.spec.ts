@@ -13,9 +13,10 @@ import { test, expect } from '../../../src/fixtures/crm.fixtures';
  *
  * TC:1-4/TC:6/TC:7/TC:9 confirmed against dev (2026-09-16) — note TC:1's
  * hand-off route needs a real Contact id (dev validates it; a fabricated
- * id was silently ignored, unlike local). TC:5 and TC:8 are
- * `test.fixme()`'d — see each for specifics (minor untested multi-select
- * variant, and no confirmed notifications panel, respectively).
+ * id was silently ignored, unlike local). TC:5 is `test.fixme()`'d (minor
+ * untested multi-select variant). TC:8 checks that saving sends no CRM
+ * notification (rule since the 2026-12-08 build: only Marked Trend comment
+ * mentions and Manager's review mentions notify).
  */
 test.describe('CRM - Customer Creation Screen', () => {
   test.beforeEach(async () => {
@@ -235,18 +236,37 @@ test.describe('CRM - Customer Creation Screen', () => {
 
   test('TC:8 Verify system actions on successful Customer creation', async ({
     createCustomerPage,
+    crmNotifications,
   }) => {
     await allure.tms('https://app.clickup.com/t/z941abt7b4', 'TC:8 (ClickUp)');
 
-    test.fixme(
-      true,
-      'Audit entry / notifications are not confirmed to be UI-checkable without a visible notifications panel — CRM Stage=Lead-on-save is implicit and already covered indirectly by TC:7',
-    );
-
+    const mark = await crmNotifications.mark();
     await createCustomerPage.openFromCrmHome();
-    // TODO(CRM QA): if/when a notifications panel or audit view is
-    // confirmed to exist for Customers, assert the audit entry + initial
-    // CRM Stage + notification here.
+    await createCustomerPage.fillProfile({
+      name: `QA-AUTO Playwright Customer ${Date.now()}`,
+      email: `qa-auto-customer-${Date.now()}@example.com`,
+      city: 'Coimbatore',
+      country: 'India',
+      originType: 'Referral',
+      origin: 'Internal Referral',
+      buyer: 'Fabric',
+      referredBy: 'Jordan Smith',
+      crmStage: 'Lead',
+    });
+
+    await test.step('Save the Customer', async () => {
+      await createCustomerPage.save();
+      await createCustomerPage.expectSavedSuccessfully();
+    });
+
+    // Since the 2026-12-08 build CRM notifies only on Marked Trend comment
+    // mentions and Manager's review mentions, so creating a Customer sends
+    // no in-app or email notification (dev used to send
+    // crm.customer.created). The audit entry part of this TC is still not
+    // checkable: Customer Details has no audit view.
+    await test.step('No in-app or email notification is sent for the new Customer', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
+    });
   });
 
   test('TC:9 Verify navigation flow after dismissing post-save Contact prompt', async ({

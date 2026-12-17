@@ -195,3 +195,11 @@ Wording / UI-only (not bugs, dev's text used in the TCs):
   "Score (1–10) required", "At least one Manager's Review and Score must
   exist.") is the wording the Web Crawled set confirmed on dev on
   2026-10-21/22. The tab's review form is shared across Origin Types.
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #     | Automation now                                                                                                 |
+| ----- | -------------------------------------------------------------------------------------------------------------- |
+| TC:22 | Skipped: a Lead created from a social media post sends no notification (dev used to send "New lead captured"). |

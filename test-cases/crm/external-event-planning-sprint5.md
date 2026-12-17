@@ -65,3 +65,11 @@
 3. TC:10: when there are no contact details, the Contact Details section shows a placeholder message instead of being hidden (AC-08).
 
 **TC:20 removed (2026-10-15):** "Verify Opening an External Event That Does Not Exist" was dropped from this set as a duplicate. An unknown event ID shows a load error with no back link, which is expected: CRM screens don't provide back links.
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #     | Automation now                                                                                                                           |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| TC:14 | Skipped: marking an event To Attend sends no notification to the Manager; the audit-trail part still needs a fresh To Attend transition. |

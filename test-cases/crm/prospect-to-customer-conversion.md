@@ -57,3 +57,15 @@ All 7 pass on dev. The "BUG:" step (TC:3) asserts what the app really does today
 - In notification text, digit runs in the Customer name are masked as `[phone]`. Tests therefore match notifications by link href, not by name.
 - The Sales Order list's "Created By" column shows a user UUID rather than a name. This isn't asserted and is outside this story.
 - Customers list stage tabs: Prospects and Customers sit behind a "+2 more" menu. Selecting one moves it into the tab bar, and the menu becomes "+1 more".
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                                                |
+| ---- | --------------------------------------------------------------------------------------------- |
+| TC:3 | No "converted from Prospect to Customer" notification for the first order (was: exactly one). |
+| TC:4 | No conversion notification for the first or the second order.                                 |
+| TC:5 | No notification for the Sample or the Bulk order.                                             |
+| TC:6 | No notification for the Bulk or the Sample order.                                             |
+| TC:7 | No conversion notification for the Bulk order (was: one naming it).                           |
