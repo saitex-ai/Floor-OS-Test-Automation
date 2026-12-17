@@ -6,6 +6,11 @@ import { test } from '../../../src/fixtures/master-data.fixtures';
  * per capability as they're built out, same shape as CRM's smoke suite
  * (tests/smoke/crm/smoke-recent.spec.ts) — minimal, no exhaustive field
  * coverage (that's what regression is for).
+ *
+ * Create Department and Create Employee are skipped since 2026-12-16: dev's
+ * data migration removed the "New department" and "New Employee" buttons
+ * (Departments is now "one row per code, edited in place"). They're kept
+ * so they can be pointed at the new way to add records, if there is one.
  */
 test.describe('Master Data module', () => {
   test.beforeEach(async () => {
@@ -19,7 +24,7 @@ test.describe('Master Data module', () => {
     await masterDataPage.expectLoaded();
   });
 
-  test('Create Department: successful creation with code, name and calendar', async ({
+  test.skip('Create Department: successful creation with code, name and calendar', async ({
     departmentsListPage,
     departmentFormPage,
   }) => {
@@ -36,7 +41,7 @@ test.describe('Master Data module', () => {
     await departmentFormPage.expectCreatedSuccessfully();
   });
 
-  test('Create Employee: successful creation with a department assigned', async ({
+  test.skip('Create Employee: successful creation with a department assigned', async ({
     employeesListPage,
     employeeFormPage,
   }) => {

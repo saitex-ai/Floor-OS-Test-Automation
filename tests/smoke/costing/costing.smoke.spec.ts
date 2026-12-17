@@ -4,11 +4,16 @@ import { authFile } from '../../../src/fixtures/auth-setup';
 import { CostingPage } from '../../../src/pages/costing/costing.page';
 
 /**
- * Costing — Smoke suite. 12 checks across Costing's own screens, in the
+ * Costing — Smoke suite. 12 checks (11 running) across Costing's own screens, in the
  * order of the costing flow: setup (Company Costing Setup) → request
- * (Costing list, New Request, Excel import) → cost sheet → fabric (Fabric
+ * (Costing list, Excel import) → cost sheet → fabric (Fabric
  * Yield / Fabric Cost Requests) → Approvals → Costing Report. Picked from
  * the Costing regression test cases and checked live on dev on 2026-11-10.
+ *
+ * SM-COST-05/06, 2026-12-16: the Costing list no longer has a "New
+ * Request" button (a client-requested change from UAT). SM-COST-05 now
+ * checks that it's gone; SM-COST-06, which started a request with it, is
+ * skipped until there's a new way to start one.
  *
  * SM-COST-04 (Overhead & Wash Config) was dropped on 2026-12-01: dev's
  * 2026-11-25 build hides that screen and the wizard's Overhead & Rates and
@@ -91,18 +96,22 @@ test.describe('Costing Smoke', () => {
   });
 
   test.describe('Costing requests', () => {
-    test('SM-COST-05: Costing list loads with the All tab selected and New Request and Import actions', async () => {
+    test('SM-COST-05: Costing list loads with the All tab selected and the Import action, and no New Request', async () => {
       const s = costingPage.screens;
       await costingPage.openScreen('costingRequests');
       await expect(s.allTab).toHaveAttribute('aria-selected', 'true');
       await expect(s.unassignedTab).toBeVisible();
       await expect(s.assignedTab).toBeVisible();
-      await expect(s.newRequestButton).toBeVisible();
       await expect(s.importButton).toBeVisible();
+      // Removed on dev 2026-12-16 at the client's request (UAT).
+      await expect(s.newRequestButton).toHaveCount(0);
       await costingPage.expectRows();
     });
 
-    test('SM-COST-06: New Request unlocks the Techpack picker only once a sample request is picked', async () => {
+    // Skipped 2026-12-16: the Costing list no longer has a New Request
+    // button (client-requested change from UAT). Kept so it can be pointed
+    // at the new entry point once there is one.
+    test.skip('SM-COST-06: New Request unlocks the Techpack picker only once a sample request is picked', async () => {
       const s = costingPage.screens;
       await costingPage.openScreen('costingRequests');
       await s.newRequestButton.click();

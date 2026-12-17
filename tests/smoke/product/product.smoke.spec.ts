@@ -17,13 +17,19 @@ import { test, expect } from '../../../src/fixtures/product.fixtures';
  *
  * Test data, all picked by name (seen on dev 2026-12-11): Collection
  * "QA Inline Collection", Product type "Jeans", unit "Pieces" for
- * Inventory and Sales, axis "Size" with value "Small".
+ * Inventory and Sales, axis "Size" (option "Size size") with value "Small".
+ *
+ * Since dev's 2026-12-15 build (a client-requested change) SKU axes is
+ * optional and picked from a search picker; the counter reaches 6/6 with
+ * the units. SM-PROD-03 still attaches Size → Small so it creates exactly
+ * one SKU through the axis path.
  */
 const DATA = {
   collection: /^QA Inline Collection\b/,
   productType: /^Jeans JEANS\b/,
   unit: 'Pieces',
   axis: 'Size',
+  axisOption: /^Size size$/,
   axisValue: 'Small',
 };
 
@@ -94,7 +100,10 @@ test.describe('Product module', () => {
     await w.setUnit('Sales', DATA.unit);
 
     await w.continueToStep(7);
-    await w.attachAxisValue(DATA.axis, DATA.axisValue);
+    // SKU axes is optional now: the units (counted once Continue saves
+    // step 4) already complete the mandatory fields.
+    await w.expectMandatoryCount(6);
+    await w.attachAxisValue(DATA.axis, DATA.axisValue, DATA.axisOption);
     await w.expectMandatoryCount(6);
 
     await w.continueToStep(8);
