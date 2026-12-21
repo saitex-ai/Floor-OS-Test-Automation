@@ -26,7 +26,15 @@ import { BomDetailPage } from '../../../src/pages/bom/bom-detail.page';
  * one the sanity run used; uat's is QA-AUTO data (confirmed Approved,
  * LOCKED, Rev 00 only on 2026-10-22).
  */
-const APPROVED_BOM = env.testEnv === 'uat' ? 'TP202610-000120' : 'TP202607-000029';
+const APPROVED_BOMS: Partial<Record<typeof env.testEnv, string>> = {
+  local: 'TP202607-000029',
+  dev: 'TP202607-000029',
+  uat: 'TP202610-000120',
+  // prod: none yet. Production had no Approved BOM on 2026-12-21, so the
+  // checks that open one are skipped there until one exists.
+};
+const APPROVED_BOM = APPROVED_BOMS[env.testEnv] ?? '';
+const NO_APPROVED_BOM = `No Approved BOM pinned for ${env.testEnv}: add one to APPROVED_BOMS`;
 
 test.describe.configure({ mode: 'default', timeout: 150_000 });
 
@@ -78,6 +86,7 @@ test.describe('BOM Smoke', () => {
   });
 
   test('BOM-SM-03: Searching by techpack code finds that BOM', async () => {
+    test.skip(!APPROVED_BOM, NO_APPROVED_BOM);
     const l = bomListPage.locators;
     await bomListPage.openInPlace();
     await bomListPage.search(APPROVED_BOM);
@@ -96,18 +105,21 @@ test.describe('BOM Smoke', () => {
   });
 
   test('BOM-SM-05: Opening a BOM shows its detail page, and Back returns to the list', async () => {
+    test.skip(!APPROVED_BOM, NO_APPROVED_BOM);
     await openApprovedBom();
     await bomDetailPage.back();
     await bomListPage.expectLoaded();
   });
 
   test('BOM-SM-06: An Approved BOM is locked — Reopen shown, no Add line', async () => {
+    test.skip(!APPROVED_BOM, NO_APPROVED_BOM);
     await openApprovedBom();
     await bomDetailPage.expectLockedApproved();
     await expect(bomDetailPage.locators.itemsTab).toBeVisible();
   });
 
   test('BOM-SM-07: Reports menu lists BOM Report, THD Report and Trim Card', async () => {
+    test.skip(!APPROVED_BOM, NO_APPROVED_BOM);
     const d = bomDetailPage.locators;
     if (!new URL(page.url()).pathname.startsWith(`/bom/${APPROVED_BOM}/`)) {
       await openApprovedBom();

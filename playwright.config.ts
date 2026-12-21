@@ -115,7 +115,14 @@ export default defineConfig({
   // place. Cap dev/uat at 2 workers (matching CI) until that load is
   // addressed server-side; local keeps full parallelism since there's no
   // shared load.
-  workers: process.env.CI ? 2 : env.testEnv !== 'local' ? 2 : undefined,
+  // Production: one test at a time, so a smoke run never adds load for real users.
+  workers: process.env.CI
+    ? 2
+    : env.testEnv === 'prod'
+      ? 1
+      : env.testEnv !== 'local'
+        ? 2
+        : undefined,
   reporter: [
     ['html', { open: 'never' }],
     ['list'],
