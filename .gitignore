@@ -13,3 +13,7 @@ allure-report/
 *.log
 .DS_Store
 .claude/
+
+# Production smoke output
+playwright-report-prod/
+test-results-prod/

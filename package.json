@@ -47,6 +47,8 @@
     "test:sanity:master-data": "playwright test --project=sanity-master-data",
     "test:sanity:master-data:dev": "TEST_ENV=dev playwright test --project=sanity-master-data",
     "test:smoke": "playwright test --project=smoke-crm --project=smoke-mill --project=smoke-costing --project=smoke-planning --project=smoke-techpack --project=smoke-bom --project=smoke-sample-development --project=smoke-master-data --project=smoke-product",
+    "test:smoke:prod": "TEST_ENV=prod playwright test --project=smoke-crm --project=smoke-techpack --project=smoke-bom --project=smoke-costing --project=smoke-product",
+    "test:smoke:prod:readonly": "playwright test -c playwright.prod.config.ts",
     "test:smoke:dev": "TEST_ENV=dev playwright test --project=smoke-crm --project=smoke-mill --project=smoke-costing --project=smoke-planning --project=smoke-techpack --project=smoke-bom --project=smoke-sample-development --project=smoke-master-data --project=smoke-product",
     "test:smoke:crm": "playwright test --project=smoke-crm",
     "test:smoke:crm:dev": "TEST_ENV=dev playwright test --project=smoke-crm",

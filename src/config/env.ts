@@ -6,7 +6,7 @@ import type { ModuleConfig } from './modules';
 // Types
 // ─────────────────────────────────────────────────────────────────────
 
-export type TestEnv = 'local' | 'dev' | 'uat';
+export type TestEnv = 'local' | 'dev' | 'uat' | 'prod';
 
 export interface ModuleCredentials {
   username: string;
@@ -35,9 +35,9 @@ function optional(name: string, fallback: string): string {
 /** Reads TEST_ENV, defaulting to "local"; rejects anything else outright. */
 function resolveTestEnv(): TestEnv {
   const raw = (process.env.TEST_ENV ?? 'local').toLowerCase();
-  if (raw !== 'local' && raw !== 'dev' && raw !== 'uat') {
+  if (raw !== 'local' && raw !== 'dev' && raw !== 'uat' && raw !== 'prod') {
     throw new Error(
-      `TEST_ENV must be "local", "dev", or "uat" (got "${raw}"). Run e.g. TEST_ENV=dev npm run test:crm`,
+      `TEST_ENV must be "local", "dev", "uat" or "prod" (got "${raw}"). Run e.g. TEST_ENV=dev npm run test:crm`,
     );
   }
   return raw as TestEnv;
@@ -102,6 +102,14 @@ export function moduleShellBaseUrl(moduleOrPrefix: ModuleConfig | string): strin
 export function moduleCredentials(moduleOrPrefix: ModuleConfig | string): ModuleCredentials {
   const prefix = typeof moduleOrPrefix === 'string' ? moduleOrPrefix : moduleOrPrefix.envPrefix;
   const suffix = testEnv.toUpperCase(); // 'local' -> 'LOCAL', 'dev' -> 'DEV'
+  // Production has one shared QA login (PROD_USER / PROD_PASSWORD) unless a
+  // module sets its own <PREFIX>_USER_PROD / <PREFIX>_PASSWORD_PROD.
+  if (testEnv === 'prod') {
+    return {
+      username: process.env[`${prefix}_USER_PROD`] || required('PROD_USER'),
+      password: process.env[`${prefix}_PASSWORD_PROD`] || required('PROD_PASSWORD'),
+    };
+  }
   return {
     username: required(`${prefix}_USER_${suffix}`),
     password: required(`${prefix}_PASSWORD_${suffix}`),
