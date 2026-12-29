@@ -32,7 +32,8 @@ export class OperationFormPage extends BasePage {
   constructor(page: Page) {
     super(page);
     this.locators = new OperationFormLocators(page);
-    this.operations = new InlineTable(page, 'Operations', 'operation');
+    // Was "Operations (N)" / "Add operation" (renamed by 2026-12-30, dev + uat).
+    this.operations = new InlineTable(page, 'Operations and activities', 'operation or activity');
   }
 
   private async row(): Promise<Locator> {

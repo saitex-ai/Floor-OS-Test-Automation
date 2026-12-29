@@ -81,6 +81,27 @@ export class RecipeFormPage extends BasePage {
       .click();
   }
 
+  /**
+   * Picks any activity "Fills activity" offers, a QA-AUTO one first. Only
+   * published activities are offered (drafts aren't, dev + uat 2026-12-30)
+   * and no seed one is on every environment; the activity is only read.
+   */
+  async selectAnyFillsActivity(): Promise<void> {
+    await this.locators.fillsActivity.click();
+    await this.page.keyboard.type('QA-AUTO');
+    const options = this.page.getByRole('option');
+    if (
+      !(await options
+        .first()
+        .isVisible({ timeout: WAIT.SERVER })
+        .catch(() => false))
+    ) {
+      await this.page.keyboard.press('ControlOrMeta+a');
+      await this.page.keyboard.press('Backspace');
+    }
+    await options.first().click();
+  }
+
   /** The options "Fills activity" offers after typing `term`. */
   async fillsActivityOptions(term: string): Promise<string[]> {
     await this.locators.fillsActivity.click();

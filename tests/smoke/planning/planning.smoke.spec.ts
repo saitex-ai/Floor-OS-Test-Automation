@@ -2,6 +2,8 @@ import * as allure from 'allure-js-commons';
 import { test, expect } from '../../../src/fixtures/planning.fixtures';
 import { ensureQaFacility } from '../../../src/pages/planning/qa-facility';
 
+const QA_AUTO_MARKER = 'QA-AUTO — Planning smoke test data (pw-hybrid-framework). Safe to delete.';
+
 /**
  * Planning — Smoke suite. Module-loads check plus one happy-path test per
  * capability as they're built out, same shape as CRM's smoke suite
@@ -106,5 +108,88 @@ test.describe('Planning module', () => {
     );
     await machineFormPage.create();
     await machineFormPage.expectCreatedSuccessfully();
+  });
+
+  test('Create Facility: successful creation with the required fields set', async ({
+    facilityFormPage,
+  }) => {
+    await facilityFormPage.open();
+    await facilityFormPage.fillRequired({
+      name: `QA-AUTO Playwright Smoke Facility ${Date.now()}`,
+      purpose: QA_AUTO_MARKER,
+    });
+    expect(await facilityFormPage.submitCreate()).toBe('submitted');
+  });
+
+  // A new activity is saved as a Draft; required fields are only enforced at
+  // Send for approval, so the draft is all the smoke needs.
+  test('Create Activity: saved as a draft', async ({ activitiesListPage, activityFormPage }) => {
+    await activitiesListPage.open();
+    await activitiesListPage.openNew();
+    await activityFormPage.expectOnCreatePage();
+    await activityFormPage.fillAllRequired(`QA-AUTO Playwright Smoke Activity ${Date.now()}`);
+    expect(await activityFormPage.create()).toBe('submitted');
+    await activityFormPage.expectCreatedAsDraft();
+  });
+
+  test('Create Recipe: successful creation, then one operation added', async ({
+    recipesListPage,
+    recipeFormPage,
+    recipeDetailPage,
+    operationFormPage,
+  }) => {
+    // Not expectLoaded(): it waits for a row, and uat had no recipes on 2026-12-30.
+    await recipesListPage.open();
+    await recipesListPage.openNew();
+    await recipeFormPage.expectOnCreatePage();
+    await recipeFormPage.fillAllRequired(`QA-AUTO Playwright Smoke ${Date.now()}`, {
+      fillsActivity: undefined, // picked below
+    });
+    await recipeFormPage.selectAnyFillsActivity();
+    expect(await recipeFormPage.create()).toBe('submitted');
+    const code = await recipeDetailPage.createdCode();
+    await recipeDetailPage.expectLoaded(code);
+
+    const operation = 'QA-AUTO smoke operation';
+    await recipeDetailPage.openNewOperation();
+    await operationFormPage.expectOpenForCreate();
+    await operationFormPage.fill({ step: '10', name: operation, standardMinutes: '15' });
+    expect(await operationFormPage.create()).toBe('submitted');
+    await recipeDetailPage.expectOperationRow(operation);
+  });
+
+  // Stops at step 2 on purpose: a TAC takes up a real order line and can't carry
+  // a QA-AUTO marker, so the smoke checks the cycles get planned (plan-preview,
+  // no write) and cancels. Every line of every offered order can be taken by
+  // real TACs (uat had one free line on 2026-12-30), hence the skip.
+  test('New TAC: an order line plans its proposed cycles', async ({ tacNewPage }) => {
+    await tacNewPage.open();
+    const order = await tacNewPage.pickOrderWithFreeLine();
+    test.skip(order === null, 'No offered order has a line without a live TAC on this environment');
+
+    await tacNewPage.continueToLeadTime();
+    await tacNewPage.expectProposedCycles();
+    await tacNewPage.cancel();
+  });
+
+  test('Planning board: every department it offers opens on the Board view', async ({
+    planningBoardPage,
+  }) => {
+    test.setTimeout(240_000);
+    await planningBoardPage.open();
+    await planningBoardPage.expectLoaded();
+    const departments = await planningBoardPage.departments();
+    expect(departments, 'departments offered').toContain('Sewing');
+    for (const department of departments) {
+      await planningBoardPage.selectDepartment(department);
+      await planningBoardPage.expectLoaded();
+    }
+  });
+
+  test('Approvals: the Inbox and Policies pages load', async ({ approvalsPage }) => {
+    await approvalsPage.openInbox();
+    await approvalsPage.expectInboxLoaded();
+    await approvalsPage.openPolicies();
+    await approvalsPage.expectPoliciesLoaded();
   });
 });

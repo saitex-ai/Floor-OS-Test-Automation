@@ -149,7 +149,8 @@ export class ActivityFormPage extends BasePage {
     if (values.standardTime !== undefined) await l.standardTime.fill(values.standardTime);
     if (values.actualsCapturedBy !== undefined)
       await this.select(l.actualsCapturedBy, values.actualsCapturedBy);
-    if (values.closedBy !== undefined) await l.closedBy.fill(values.closedBy);
+    // '' leaves the picker empty (a draft saves without it).
+    if (values.closedBy) await this.select(l.closedBy, values.closedBy);
     if (values.efficiencyAssumed !== undefined)
       await l.efficiencyAssumed.fill(values.efficiencyAssumed);
   }

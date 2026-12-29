@@ -32,6 +32,9 @@ import { CalendarDetailPage } from '../pages/planning/calendar-detail.page';
 import { AlertTimersListPage } from '../pages/planning/alert-timers-list.page';
 import { AlertTimerFormPage } from '../pages/planning/alert-timer-form.page';
 import { AlertTimerDetailPage } from '../pages/planning/alert-timer-detail.page';
+import { PlanningBoardPage } from '../pages/planning/planning-board.page';
+import { TacNewPage } from '../pages/planning/tac-new.page';
+import { ApprovalsPage } from '../pages/planning/approvals.page';
 
 interface PlanningFixtures {
   planningPage: PlanningPage;
@@ -66,6 +69,9 @@ interface PlanningFixtures {
   alertTimersListPage: AlertTimersListPage;
   alertTimerFormPage: AlertTimerFormPage;
   alertTimerDetailPage: AlertTimerDetailPage;
+  planningBoardPage: PlanningBoardPage;
+  tacNewPage: TacNewPage;
+  approvalsPage: ApprovalsPage;
 }
 
 interface PlanningWorkerFixtures {
@@ -211,6 +217,15 @@ export const test = base.extend<PlanningFixtures, PlanningWorkerFixtures>({
   },
   alertTimerDetailPage: async ({ page }, use) => {
     await use(new AlertTimerDetailPage(page));
+  },
+  planningBoardPage: async ({ page }, use) => {
+    await use(new PlanningBoardPage(page));
+  },
+  tacNewPage: async ({ page }, use) => {
+    await use(new TacNewPage(page));
+  },
+  approvalsPage: async ({ page }, use) => {
+    await use(new ApprovalsPage(page));
   },
 });
 
