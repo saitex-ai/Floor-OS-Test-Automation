@@ -2,6 +2,7 @@ import * as allure from 'allure-js-commons';
 import { type Page } from '@playwright/test';
 import { test, expect } from '../../../src/fixtures/planning.fixtures';
 import { env } from '../../../src/config/env';
+import { openQuestion } from '../../../src/utils/test-annotations';
 import {
   FacilitiesListPage,
   type FacilityRow,
@@ -303,7 +304,10 @@ test.describe('Planning - Facility & Areas', () => {
       await facilitiesListPage.expectColumnHidden('Links to other systems');
       await facilitiesListPage.expectColumnLocked('Facility');
     } finally {
-      await facilitiesListPage.resetColumns();
+      // Log, don't throw: a failed reset must not hide the assertion that failed above.
+      await facilitiesListPage
+        .resetColumns()
+        .catch((error) => console.warn(`reset columns: ${String(error).split('\n')[0]}`));
     }
     await facilitiesListPage.expectColumnVisible('Heads');
   });
@@ -831,8 +835,10 @@ test.describe('Planning - Facility & Areas', () => {
     expect((await facilityDetailPage.areaRowCells()).find((c) => c[0] === f.areaCodes[0])![4]).toBe(
       'No',
     );
-    // Both areas stay listed; the tile counts active ones only. The catalogue also expects the
-    // card title to stay "Areas (2)", but dev shows "Areas (1)" (2026-12-30) — pending a decision.
+    // Both areas stay listed; the tile counts active ones only.
+    openQuestion(
+      'The catalogue expects the card title to stay "Areas (2)"; dev shows "Areas (1)" (2026-12-30). Not asserted until it is confirmed as a bug or as intended.',
+    );
     await facilityDetailPage.expectAreaRows(f.areaCodes);
     expect((await facilityDetailPage.rollUps()).lines).toBe('0 Across 1 areas');
   });

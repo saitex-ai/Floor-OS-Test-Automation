@@ -85,7 +85,8 @@ export class FacilityFormPage extends BasePage {
     await expect(async () => {
       if (!(await options.first().isVisible())) await combo.click();
       await expect(options.first()).toBeVisible({ timeout: WAIT.RETRY_STEP });
-    }).toPass({ timeout: WAIT.SERVER });
+      // The lookups can take over 15 s under parallel load (dev, 2 workers, 2026-12-30).
+    }).toPass({ timeout: WAIT.NAVIGATION });
     const texts = (await options.allInnerTexts()).map((t) => t.trim());
     await this.page.keyboard.press('Escape');
     await expect(options).toHaveCount(0);
@@ -98,7 +99,8 @@ export class FacilityFormPage extends BasePage {
     await expect(async () => {
       if (!(await options.first().isVisible())) await combo.click();
       await expect(options.first()).toBeVisible({ timeout: WAIT.RETRY_STEP });
-    }).toPass({ timeout: WAIT.SERVER });
+      // The lookups can take over 15 s under parallel load (dev, 2 workers, 2026-12-30).
+    }).toPass({ timeout: WAIT.NAVIGATION });
     const qa = options.filter({ hasText: preferred });
     await ((await qa.count()) > 0 ? qa.first() : options.first()).click();
     await expect(options).toHaveCount(0);

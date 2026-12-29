@@ -87,6 +87,8 @@ Facilities are at `/planning/master-data/facilities`; detail `/facilities/<CODE>
 
 ## Notes for whoever picks this up next
 
+- **Open question (2026-12-30):** after one of two areas is retired, dev shows the card title as "Areas (1)" while TC-LAR-07 / TC-EAR-04 expect it to stay "Areas (2)" (the table still lists both; the tile reads "Across 1 areas"). The spec records this as an `openQuestion` and doesn't assert the title until it is confirmed as a bug or as intended.
+
 - **⏸ Not automated (11):** TC-LFA-04, EFA-09, EFA-10, EFA-13, CAR-10, EAR-02, EAR-03, XFA-01, XFA-02, XFA-03, XFA-05 all need a work centre placed in a QA facility. The work-centre Area picker only offers areas of facilities the owning department runs in, and "Runs in facilities" is set on the Master Data department (edited in place, 300+ rows on dev). Automating them means a QA-AUTO department created through `src/fixtures/cross-module.fixtures.ts` — a follow-up PR.
 - **🚫 Proposed retired (6):** TC-CFA-05, CFA-06, CFA-12, CAR-04, CAR-05, CAR-09 test things the current build no longer has (typed codes, an Active switch on a new area). They're kept in ClickUp until the PO signs them off.
 - Facility and area writes are checked by their HTTP answer (`saveStepOne()`, `addArea()`, `updateArea()`), not by toast text alone.
