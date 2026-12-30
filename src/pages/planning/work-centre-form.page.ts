@@ -162,6 +162,31 @@ export class WorkCentreFormPage extends BasePage {
     return options;
   }
 
+  /** Owning department's option texts (live from the Departments master). */
+  async owningDepartmentOptions(): Promise<string[]> {
+    await this.locators.owningDepartment.click();
+    await expect(this.locators.options().first()).toBeVisible();
+    const options = (await this.locators.options().allInnerTexts()).map((o) => o.trim());
+    await this.page.keyboard.press('Escape');
+    return options;
+  }
+
+  /** "Area it sits in" option texts; empty when nothing is offered. */
+  async areaOptions(): Promise<string[]> {
+    // The department list can still be open (or fading out) and would add its options.
+    await this.page.keyboard.press('Escape');
+    await expect(this.locators.options()).toHaveCount(0);
+    await this.locators.area.click();
+    const options = this.locators.options();
+    await options
+      .first()
+      .waitFor({ timeout: WAIT.PERMISSION_SETTLE })
+      .catch(() => undefined);
+    const texts = (await options.allInnerTexts()).map((o) => o.trim());
+    await this.page.keyboard.press('Escape');
+    return texts;
+  }
+
   async addCapability(values: CapabilityValues): Promise<void> {
     await this.locators.addCapabilityButton.click();
     await this.pick(this.locators.capabilityMatchesOn.last(), values.matchesOn);
