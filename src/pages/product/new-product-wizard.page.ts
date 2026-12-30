@@ -16,8 +16,11 @@ export const WIZARD_STEPS = [
 
 export interface CoreDetails {
   itemName: string;
-  /** Option text in the Collection picker, e.g. /^QA Inline Collection/. */
-  collection: string | RegExp;
+  /**
+   * Option text in the Collection picker, e.g. /^QA Inline Collection/. A
+   * list is tried in order and the first one the environment has is picked.
+   */
+  collection: string | RegExp | (string | RegExp)[];
   /** Option text in the Product type picker, e.g. "Jeans JEANS". */
   productType: string | RegExp;
 }
@@ -74,9 +77,25 @@ export class NewProductWizardPage extends BasePage {
     await expect(this.locators.mandatoryCounter).toHaveText(`${filled}/${total} mandatory fields`);
   }
 
-  private async pick(label: string, option: string | RegExp): Promise<void> {
+  /**
+   * Opens a picker and picks an option. Given a list, picks the first one
+   * this environment offers (dev, uat and prod have different master data).
+   */
+  private async pick(label: string, option: string | RegExp | (string | RegExp)[]): Promise<void> {
+    const candidates = Array.isArray(option) ? option : [option];
     await this.locators.picker(label).click();
-    await this.locators.option(option).click();
+    if (candidates.length > 1) {
+      // Wait for the list to load before checking which candidates it has.
+      await expect(this.locators.suggestions.getByRole('option').first()).toBeVisible();
+    }
+    let chosen = candidates[candidates.length - 1]!;
+    for (const candidate of candidates.slice(0, -1)) {
+      if ((await this.locators.option(candidate).count()) > 0) {
+        chosen = candidate;
+        break;
+      }
+    }
+    await this.locators.option(chosen).click();
     await expect(this.locators.suggestions).toBeHidden();
   }
 
@@ -106,11 +125,23 @@ export class NewProductWizardPage extends BasePage {
    * "Sales"). An option reads "<name> <code> <status>" ("Pieces PCS
    * Approved"); once picked the purpose shows "<code> <name>".
    */
-  async setUnit(purpose: string, unitName: string): Promise<void> {
+  async setUnit(purpose: string, unitName: string | string[]): Promise<void> {
+    const names = Array.isArray(unitName) ? unitName : [unitName];
     await this.locators.unitPicker(purpose).click();
-    await this.locators.option(new RegExp(`^${unitName}\\b`)).click();
+    // Given several names, use the first one this environment has.
+    let chosen = names[names.length - 1]!;
+    if (names.length > 1) {
+      await expect(this.locators.suggestions.getByRole('option').first()).toBeVisible();
+      for (const name of names.slice(0, -1)) {
+        if ((await this.locators.option(new RegExp(`^${name}\\b`)).count()) > 0) {
+          chosen = name;
+          break;
+        }
+      }
+    }
+    await this.locators.option(new RegExp(`^${chosen}\\b`)).click();
     if (await this.locators.suggestions.isVisible()) await this.page.keyboard.press('Escape');
-    await expect(this.locators.unitRegion(purpose)).toContainText(unitName);
+    await expect(this.locators.unitRegion(purpose)).toContainText(chosen);
   }
 
   /**
@@ -142,6 +173,20 @@ export class NewProductWizardPage extends BasePage {
     await expect(this.locators.skuCountNote).toHaveText('1 SKU will be created', {
       timeout: 15_000,
     });
+  }
+
+  /**
+   * Whether the "SKU axes" picker offers an axis, e.g. /^Size size$/.
+   * Opens the picker, looks, and closes it again without picking.
+   */
+  async hasAxisOption(axisOption: RegExp): Promise<boolean> {
+    await expect(this.locators.skuAxesPicker).toBeVisible({ timeout: 20_000 });
+    await this.locators.skuAxesPicker.click();
+    await expect(this.locators.suggestions.getByRole('option').first()).toBeVisible();
+    const found = (await this.locators.option(axisOption).count()) > 0;
+    await this.page.keyboard.press('Escape');
+    await expect(this.locators.suggestions).toBeHidden();
+    return found;
   }
 
   /** Clicks "Create product & N SKUs" and waits to leave the wizard for Product Detail. */
