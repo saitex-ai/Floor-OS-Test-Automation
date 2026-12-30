@@ -16,7 +16,8 @@ import { test, expect } from '../../../src/fixtures/product.fixtures';
  * so it saves nothing.
  *
  * Test data, all picked by name (seen on dev 2026-12-11): Collection
- * "QA Inline Collection", Product type "Jeans", unit "Pieces" for
+ * "QA Inline Collection" (or "Garments GMT" where that doesn't exist, as
+ * on UAT and production, 2026-12-28), Product type "Jeans", unit "Pieces" for
  * Inventory and Sales, axis "Size" (option "Size size") with value "Small".
  *
  * Since dev's 2026-12-15 build (a client-requested change) SKU axes is
@@ -25,9 +26,12 @@ import { test, expect } from '../../../src/fixtures/product.fixtures';
  * one SKU through the axis path.
  */
 const DATA = {
-  collection: /^QA Inline Collection\b/,
+  // dev has a QA collection; UAT and production don't, so they use Garments.
+  // First one the environment has; the last falls back to any real option.
+  collection: [/^QA Inline Collection\b/, /^Garments GMT\b/, /^(?!None$)\S/],
   productType: /^Jeans JEANS\b/,
-  unit: 'Pieces',
+  // "Pieces" on dev; UAT's piece unit is "PCS".
+  unit: ['Pieces', 'PCS'],
   axis: 'Size',
   axisOption: /^Size size$/,
   axisValue: 'Small',
@@ -103,7 +107,16 @@ test.describe('Product module', () => {
     // SKU axes is optional now: the units (counted once Continue saves
     // step 4) already complete the mandatory fields.
     await w.expectMandatoryCount(6);
-    await w.attachAxisValue(DATA.axis, DATA.axisValue, DATA.axisOption);
+    // dev has a "Size" axis; UAT's axes are per category ("Color ADJ" ...).
+    // Without it the product is created with no axis, which still makes one SKU.
+    if (await w.hasAxisOption(DATA.axisOption)) {
+      await w.attachAxisValue(DATA.axis, DATA.axisValue, DATA.axisOption);
+    } else {
+      test.info().annotations.push({
+        type: 'note',
+        description: `No "${DATA.axis}" SKU axis here: created with no axis (one SKU).`,
+      });
+    }
     await w.expectMandatoryCount(6);
 
     await w.continueToStep(8);
