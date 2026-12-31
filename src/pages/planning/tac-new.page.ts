@@ -42,7 +42,12 @@ export class TacNewPage extends BasePage {
       await this.locators.lineItem.click();
       // Lines with a live TAC are listed disabled; an empty list renders no options.
       const line = options.first();
-      if (await line.isVisible({ timeout: WAIT.RETRY_STEP }).catch(() => false)) {
+      // waitFor, not isVisible({ timeout }): isVisible ignores the timeout and checks once.
+      const free = await line.waitFor({ state: 'visible', timeout: WAIT.OPTIONS_RENDER }).then(
+        () => true,
+        () => false,
+      );
+      if (free) {
         await line.click();
         return label;
       }
