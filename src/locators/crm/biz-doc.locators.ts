@@ -82,6 +82,8 @@ export class BizDocLocators {
   readonly createOrderButton: Locator;
   /** Any open `dialog` — used only to assert clicking the Orders tile opens none. */
   readonly anyDialog: Locator;
+  /** The Customers list's search box (/crm/customers). */
+  readonly customerSearch: Locator;
 
   constructor(private readonly page: Page) {
     this.detailsHeading = page.getByRole('heading', { level: 1 });
@@ -91,6 +93,19 @@ export class BizDocLocators {
     this.ordersTile = page.getByRole('note', { name: /^Orders:/ });
     this.createOrderButton = page.getByRole('button', { name: /create order/i });
     this.anyDialog = page.getByRole('dialog');
+    const main = page.getByRole('main').last();
+    this.customerSearch = main
+      .getByRole('searchbox', { name: 'Search' })
+      .or(main.getByRole('textbox', { name: 'Search' }))
+      .first();
+  }
+
+  /** A row of the Customers list, by the customer's exact name (its first cell). */
+  customerRow(name: string): Locator {
+    return this.page
+      .getByRole('row')
+      .filter({ has: this.page.getByRole('cell', { name, exact: true }) })
+      .first();
   }
 
   /**

@@ -59,14 +59,32 @@ export async function deactivateDepartment(page: Page, code: string): Promise<vo
  */
 export async function createApprovedTechpack(
   page: Page,
-  options: { description: string; document: { name: string; mimeType: string; buffer: Buffer } },
+  options: {
+    description: string;
+    document: { name: string; mimeType: string; buffer: Buffer };
+    /**
+     * A specific customer (searched for by `search`, picked by `option`)
+     * instead of a random one; the other required fields stay random.
+     */
+    customer?: { search: string; option: RegExp };
+    /** A Sample Request to link (optional on the form). */
+    sampleRequest?: RegExp;
+  },
 ): Promise<string> {
   const create = new CreateTechpackPage(page);
   const canvas = new CanvasPage(page);
   for (let attempt = 1; attempt <= 3; attempt++) {
     await create.openFromTechpacksList();
-    await create.fillAllRequiredWithRandomAvailable();
-    await create.fillDetails({ description: options.description });
+    if (options.customer) {
+      await create.selectBySearch('Customer*', options.customer.search, options.customer.option);
+      await create.fillAllRequiredWithRandomAvailable(['Customer*']);
+    } else {
+      await create.fillAllRequiredWithRandomAvailable();
+    }
+    await create.fillDetails({
+      description: options.description,
+      sampleRequest: options.sampleRequest,
+    });
     await create.uploadTechpackFile(options.document);
     expect(await create.createExpectingResult()).toBe('created');
     await create.expectCreatedSuccessfully();

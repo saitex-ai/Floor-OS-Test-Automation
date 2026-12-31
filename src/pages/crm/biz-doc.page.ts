@@ -66,6 +66,43 @@ export class BizDocPage extends BasePage {
     await this.locators.communicationTabButton.waitFor({ state: 'visible' });
   }
 
+  /**
+   * Customers list → search `name` → open that customer → Biz Docs. For
+   * records other modules create for a customer known by name (the
+   * end-to-end flow's QA buyer). Returns the customer's id.
+   */
+  async openForCustomerNamed(name: string): Promise<string> {
+    await this.gotoAuthenticated('/crm/customers');
+    await this.locators.customerSearch.fill(name);
+    await this.locators.customerRow(name).click();
+    await expect(this.page).toHaveURL(/\/crm\/customers\/[0-9a-f-]+$/);
+    const customerId = new URL(this.page.url()).pathname.split('/').pop()!;
+    await this.locators.bizDocsTabButton.click();
+    // Not waitForDocumentsLoaded(): since uat's 2026-12 build Orders is a
+    // button ("Orders: 0") like the other tiles, not that method's `note`.
+    await this.locators.loadingDocumentsText.waitFor({ state: 'hidden', timeout: 60_000 });
+    await expect(this.locators.bizDocIcon('Tech Packs')).toBeVisible();
+    return customerId;
+  }
+
+  /**
+   * Opens a Biz Doc type's list and expects one record row containing
+   * `text` (e.g. its code) and, if given, each of `alsoShows` (e.g. its
+   * status). Quotes rows are keyed by costing code (CST-…), not the
+   * quotation number (uat, 2026-12-07).
+   */
+  async expectRecordListed(
+    docType: BizDocType,
+    text: string,
+    alsoShows: readonly string[] = [],
+  ): Promise<void> {
+    await this.openList(docType);
+    await this.expectListScreenVisible(docType);
+    const row = this.locators.recordRows().filter({ hasText: text });
+    await expect(row).toHaveCount(1);
+    for (const value of alsoShows) await expect(row).toContainText(value);
+  }
+
   /** FR-1/AC-1: all three icons are visible on the Biz Docs sub-tab. */
   async expectAllIconsVisible(): Promise<void> {
     for (const docType of BIZ_DOC_TYPES) {
