@@ -21,7 +21,8 @@ export class RecipeDetailPage extends BasePage {
   constructor(page: Page) {
     super(page);
     this.locators = new RecipeDetailLocators(page);
-    this.operations = new InlineTable(page, 'Operations', 'operation');
+    // Was "Operations (N)" / "Add operation" (renamed by 2026-12-30, dev + uat).
+    this.operations = new InlineTable(page, 'Operations and activities', 'operation or activity');
   }
 
   /** After "Create recipe": the code dev generated (RCP-0001…), read from the new detail page. */
@@ -117,7 +118,9 @@ export class RecipeDetailPage extends BasePage {
    */
   async expectOperationsHeading(count: number, totalMinutes?: number): Promise<void> {
     await expect(
-      this.page.getByRole('heading', { name: new RegExp(`^Operations \\(${count}\\)`) }),
+      this.page.getByRole('heading', {
+        name: new RegExp(`^Operations and activities \\(${count}\\)`),
+      }),
     ).toBeVisible({ timeout: WAIT.SERVER });
     if (totalMinutes === undefined) return;
     if (/\/edit$/.test(new URL(this.page.url()).pathname)) await this.finishEditing();

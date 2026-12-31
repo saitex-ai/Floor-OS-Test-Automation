@@ -68,7 +68,8 @@ export class ActivityFormLocators {
     this.timeApplies = this.combobox('Time applies');
     this.standardTime = this.textbox('Standard time (min)');
     this.actualsCapturedBy = this.combobox('Actuals captured by');
-    this.closedBy = this.textbox('Closed by');
+    // A completion-event picker, not free text (seen on dev + uat 2026-12-30); "Another event…" adds one.
+    this.closedBy = this.combobox('Closed by');
     this.efficiencyAssumed = this.textbox('Efficiency assumed');
 
     this.addPredecessorRuleButton = page.getByRole('button', { name: 'Add predecessor rule' });

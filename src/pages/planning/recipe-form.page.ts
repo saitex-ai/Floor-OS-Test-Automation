@@ -69,32 +69,50 @@ export class RecipeFormPage extends BasePage {
 
   private async select(field: Locator, option: string): Promise<void> {
     await field.click();
-    await this.page.getByRole('option', { name: option, exact: true }).click();
+    await this.locators.option(option).click();
   }
 
   async selectFillsActivity(term: string): Promise<void> {
     await this.locators.fillsActivity.click();
     await this.page.keyboard.type(term);
-    await this.page
-      .getByRole('option', { name: new RegExp(`^${term}`) })
-      .first()
-      .click();
+    await this.locators.option(new RegExp(`^${term}`)).click();
+  }
+
+  /**
+   * Picks any activity "Fills activity" offers, a QA-AUTO one first. Only
+   * published activities are offered (drafts aren't, dev + uat 2026-12-30)
+   * and no seed one is on every environment; the activity is only read.
+   */
+  async selectAnyFillsActivity(): Promise<void> {
+    await this.locators.fillsActivity.click();
+    await this.page.keyboard.type('QA-AUTO');
+    const first = this.locators.options.first();
+    // waitFor, not isVisible({ timeout }): isVisible ignores the timeout and checks once.
+    const qaOffered = await first.waitFor({ state: 'visible', timeout: WAIT.OPTIONS_RENDER }).then(
+      () => true,
+      () => false,
+    );
+    if (!qaOffered) {
+      await this.page.keyboard.press('ControlOrMeta+a');
+      await this.page.keyboard.press('Backspace');
+    }
+    await first.click();
   }
 
   /** The options "Fills activity" offers after typing `term`. */
   async fillsActivityOptions(term: string): Promise<string[]> {
     await this.locators.fillsActivity.click();
     await this.page.keyboard.type(term);
-    await expect(this.page.getByRole('option').first()).toBeVisible();
-    const options = await this.page.getByRole('option').allInnerTexts();
+    await expect(this.locators.options.first()).toBeVisible();
+    const options = await this.locators.options.allInnerTexts();
     await this.page.keyboard.press('Escape');
     return options;
   }
 
   async departmentOptions(): Promise<string[]> {
     await this.locators.owningDepartment.click();
-    await expect(this.page.getByRole('option').first()).toBeVisible();
-    const options = await this.page.getByRole('option').allInnerTexts();
+    await expect(this.locators.options.first()).toBeVisible();
+    const options = await this.locators.options.allInnerTexts();
     await this.page.keyboard.press('Escape');
     return options;
   }
@@ -152,14 +170,8 @@ export class RecipeFormPage extends BasePage {
 
   /** "Total duration" / "Standard minutes" are never inputs on the recipe form. */
   async expectNoTotalsInputs(): Promise<void> {
-    await expect(
-      this.page.getByRole('textbox', {
-        name: /total duration|standard minutes|computed|total sam/i,
-      }),
-    ).toHaveCount(0);
-    await expect(
-      this.page.getByRole('spinbutton', { name: /total duration|standard minutes/i }),
-    ).toHaveCount(0);
+    await expect(this.locators.totalsTextboxes).toHaveCount(0);
+    await expect(this.locators.totalsSpinbuttons).toHaveCount(0);
   }
 
   async expectBatchFieldsVisible(): Promise<void> {
@@ -188,8 +200,8 @@ export class RecipeFormPage extends BasePage {
 
   async optionsOf(field: 'recipeType' | 'source' | 'maturity' | 'batchUnit'): Promise<string[]> {
     await this.locators[field].click();
-    await expect(this.page.getByRole('option').first()).toBeVisible();
-    const options = (await this.page.getByRole('option').allInnerTexts()).map((o) => o.trim());
+    await expect(this.locators.options.first()).toBeVisible();
+    const options = (await this.locators.options.allInnerTexts()).map((o) => o.trim());
     await this.page.keyboard.press('Escape');
     return options;
   }

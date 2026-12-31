@@ -38,6 +38,11 @@ export class RecipeFormLocators {
   readonly requiredMessage: Locator;
   readonly washBatchRequiredMessage: Locator;
   readonly codeTakenMessage: Locator;
+  /** Every option of whichever picker is open. */
+  readonly options: Locator;
+  /** Totals typed by hand: there should be none, they are computed. */
+  readonly totalsTextboxes: Locator;
+  readonly totalsSpinbuttons: Locator;
 
   constructor(private readonly page: Page) {
     this.newRecipeHeading = page.getByRole('heading', { name: 'New recipe' });
@@ -72,6 +77,20 @@ export class RecipeFormLocators {
     this.requiredMessage = page.getByRole('alert').filter({ hasText: 'Required' });
     this.washBatchRequiredMessage = page.getByText('Required for a wash recipe');
     this.codeTakenMessage = page.getByText(/already taken/i);
+    this.options = page.getByRole('option');
+    this.totalsTextboxes = page.getByRole('textbox', {
+      name: /total duration|standard minutes|computed|total sam/i,
+    });
+    this.totalsSpinbuttons = page.getByRole('spinbutton', {
+      name: /total duration|standard minutes/i,
+    });
+  }
+
+  /** One option of the open picker: an exact name, or a pattern. */
+  option(name: string | RegExp): Locator {
+    return typeof name === 'string'
+      ? this.page.getByRole('option', { name, exact: true })
+      : this.page.getByRole('option', { name }).first();
   }
 
   textbox(name: string): Locator {

@@ -33,7 +33,8 @@ export class OperationFormLocators {
   }
 
   operation(row: Scope): Locator {
-    return this.textbox(row, 'Operation');
+    // Labelled "Operation" until the table became "Operations and activities" (2026-12-30).
+    return this.textbox(row, 'Name');
   }
 
   machineType(row: Scope): Locator {

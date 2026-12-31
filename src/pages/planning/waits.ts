@@ -34,4 +34,10 @@ export const WAIT = {
    * purpose: the loop (bounded by its own WAIT) retries the action.
    */
   RETRY_STEP: 2_000,
+  /**
+   * How long an opened picker gets to list its options before it counts as
+   * offering none (e.g. an order whose lines all have a TAC). Waited with
+   * waitFor(): isVisible() ignores a timeout and checks once.
+   */
+  OPTIONS_RENDER: 5_000,
 } as const;
