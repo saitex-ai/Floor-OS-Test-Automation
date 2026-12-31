@@ -19,13 +19,13 @@
 
 ## Test cases
 
-| #    | Test case                                                             | Steps                                                                                                                                                          | Expected result                                                                                                                                                                                | ClickUp                                      | Automated                | Verified locally                    |
-| ---- | ----------------------------------------------------------------------| -----------------------------------------------------------------------------------------------------------------------------------------------------------  | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- | ------------------------- | ------------------------------------ |
-| TC:1 | Verify automatic internal notifications on logging a communication    | 1. Open a Customer's Communication tab.<br>2. Log/open a communication.<br>3. Select valid Managers/Executives.<br>4. Click Send notifications.               | System dispatches an in-app + email notification to all selected recipients, correctly naming the Customer, communication title/type, and acting user.                                       | [link](https://app.clickup.com/t/z941abvcwh) | ✅ (partial, see Notes)   | ✅ passing (partial)                 |
-| TC:2 | Verify deep link navigation                                            | 1. Open the notification panel or email inbox.<br>2. Click the embedded deep link (e.g. to Logged Communication "LC-2026-0012").                              | The app routes directly to the specific logged communication detail view, no manual searching.                                                                                                | [link](https://app.clickup.com/t/z941abvcwx) | ✅ (URL proxy, see Notes) | ✅ passing (partial)                 |
-| TC:3 | Verify audit history logging                                           | 1. Navigate to the audit history/trail section of the logged communication.<br>2. Review recent entries.                                                      | An audit log entry details the notification event, timestamp, and notified recipients.                                                                                                       | [link](https://app.clickup.com/t/z941abvcx9) | ⏭️ `test.fixme()`        | ❌ feature does not exist (see Notes)|
-| TC:4 | Prevent notification dispatch with zero recipients selected            | 1. Leave both Managers and Executives empty.<br>2. Attempt to click Send notifications.                                                                        | The system blocks the send and shows a validation error; no notification is dispatched.                                                                                                       | [link](https://app.clickup.com/t/z941abvcxn) | ✅                        | ✅ passing                           |
-| TC:5 | Verify restriction preventing external distribution                    | 1. Open the "Notify Internally" modal.<br>2. Check whether external/customer domains or non-internal users can be queried or selected.                        | The recipient picker is strictly restricted to internal Managers/Executives, barring external stakeholders entirely.                                                                          | [link](https://app.clickup.com/t/z941abvcza) | ✅                        | ✅ passing                           |
+| #    | Test case                                                          | Steps                                                                                                                                           | Expected result                                                                                                                                        | ClickUp                                      | Automated                 | Verified locally                      |
+| ---- | ------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------- | ------------------------- | ------------------------------------- |
+| TC:1 | Verify automatic internal notifications on logging a communication | 1. Open a Customer's Communication tab.<br>2. Log/open a communication.<br>3. Select valid Managers/Executives.<br>4. Click Send notifications. | System dispatches an in-app + email notification to all selected recipients, correctly naming the Customer, communication title/type, and acting user. | [link](https://app.clickup.com/t/z941abvcwh) | ✅ (partial, see Notes)   | ✅ passing (partial)                  |
+| TC:2 | Verify deep link navigation                                        | 1. Open the notification panel or email inbox.<br>2. Click the embedded deep link (e.g. to Logged Communication "LC-2026-0012").                | The app routes directly to the specific logged communication detail view, no manual searching.                                                         | [link](https://app.clickup.com/t/z941abvcwx) | ✅ (URL proxy, see Notes) | ✅ passing (partial)                  |
+| TC:3 | Verify audit history logging                                       | 1. Navigate to the audit history/trail section of the logged communication.<br>2. Review recent entries.                                        | An audit log entry details the notification event, timestamp, and notified recipients.                                                                 | [link](https://app.clickup.com/t/z941abvcx9) | ⏭️ `test.fixme()`         | ❌ feature does not exist (see Notes) |
+| TC:4 | Prevent notification dispatch with zero recipients selected        | 1. Leave both Managers and Executives empty.<br>2. Attempt to click Send notifications.                                                         | The system blocks the send and shows a validation error; no notification is dispatched.                                                                | [link](https://app.clickup.com/t/z941abvcxn) | ✅                        | ✅ passing                            |
+| TC:5 | Verify restriction preventing external distribution                | 1. Open the "Notify Internally" modal.<br>2. Check whether external/customer domains or non-internal users can be queried or selected.          | The recipient picker is strictly restricted to internal Managers/Executives, barring external stakeholders entirely.                                   | [link](https://app.clickup.com/t/z941abvcza) | ✅                        | ✅ passing                            |
 
 4/5 TCs confirmed passing for real (TC:3 has no automatable feature to run
 against). Confirmed both sequentially (`--workers=1`) and in Playwright's
@@ -66,13 +66,13 @@ default parallel mode, against a live local app at http://localhost:3100
   real to click here.
 - **TC:2 is automated as a URL-deep-link proxy instead.** The logged
   communication's own detail-view URL
-  (`/crm/customers/{id}?tab=comm&sub=logged&comm={communicationId}`) *is*
+  (`/crm/customers/{id}?tab=comm&sub=logged&comm={communicationId}`) _is_
   a real, working deep link — confirmed a fresh direct navigation to it
   (simulating what clicking an embedded link would do) lands exactly on
   that one record, with no manual tab-clicking. That's the CRM-observable
   half of "the deep link works"; there is currently no real notification
   entry or email-inbox integration in this framework to click a link
-  *from*, so that part is honestly out of scope rather than faked.
+  _from_, so that part is honestly out of scope rather than faked.
 - **TC:3 (audit history) is `test.fixme()`'d — there is no such feature
   in this environment.** Confirmed by taking a full `ariaSnapshot()` of a
   logged communication's own detail screen and enumerating every button's
@@ -97,7 +97,7 @@ default parallel mode, against a live local app at http://localhost:3100
 - **A real locator/interaction bug found and fixed in
   `LogCommunicationPage.selectNotifyManager()`.** Its previous
   popup-closing mechanism (clicking the Notify Internally dialog's own
-  heading) is not reliable once a *second* combobox's popup has also been
+  heading) is not reliable once a _second_ combobox's popup has also been
   opened in the same dialog session — confirmed directly: doing
   Managers-then-Executives that way threw a real Playwright timeout, the
   Executives popup's own option list rendered low enough to intercept the
@@ -116,3 +116,11 @@ environment, re-confirm the Managers/Executives seed lists are still
 populated (an empty directory would make TC:1/TC:4/TC:5 misleading) and
 re-check whether an audit-history feature has since shipped (TC:3 can
 move off `test.fixme()` the moment it has somewhere real to look).
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                                                                                                                                                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| TC:1 | "Notify Internally" still exists and still toasts the recipients; Alice Planner (the signed-in user) is a recipient and receives no in-app or email notification. TC:2, TC:4 and TC:5 are unchanged: they check the record's own link and the dialog's recipient rules. |

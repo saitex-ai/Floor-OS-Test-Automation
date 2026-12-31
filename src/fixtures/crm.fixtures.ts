@@ -18,6 +18,8 @@ import { ExternalEventsPage } from '../pages/crm/external-events.page';
 import { AlertsPage } from '../pages/crm/alerts.page';
 import { CustomerCommunicationPage } from '../pages/crm/customer-communication.page';
 import { CustomerOverviewEditPage } from '../pages/crm/customer-overview-edit.page';
+import { CrmNotificationsPage } from '../pages/crm/crm-notifications.page';
+import { MarkedTrendsPage } from '../pages/crm/marked-trends.page';
 import {
   SocialMediaLeadQualificationPage,
   SocialMediaListeningPage,
@@ -45,6 +47,9 @@ interface CrmFixtures {
   alertsPage: AlertsPage;
   customerCommunicationPage: CustomerCommunicationPage;
   customerOverviewEditPage: CustomerOverviewEditPage;
+  /** The signed-in user's notification feed (API + bell). */
+  crmNotifications: CrmNotificationsPage;
+  markedTrendsPage: MarkedTrendsPage;
   socialMediaLeadQualificationPage: SocialMediaLeadQualificationPage;
   socialMediaListeningPage: SocialMediaListeningPage;
 }
@@ -135,6 +140,14 @@ export const test = base.extend<CrmFixtures>({
 
   customerOverviewEditPage: async ({ page }, use) => {
     await use(new CustomerOverviewEditPage(page));
+  },
+
+  crmNotifications: async ({ page }, use) => {
+    await use(new CrmNotificationsPage(page));
+  },
+
+  markedTrendsPage: async ({ page }, use) => {
+    await use(new MarkedTrendsPage(page));
   },
 
   socialMediaLeadQualificationPage: async ({ page }, use) => {

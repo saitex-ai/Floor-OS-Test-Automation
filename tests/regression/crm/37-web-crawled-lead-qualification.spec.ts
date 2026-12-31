@@ -473,7 +473,7 @@ test.describe('CRM - [Origin Type = Web Crawled] Lead Qualification', () => {
     const lead = await createOwnWebCrawledLead(createCustomerPage);
     await lq.openAndReadQualification(lead.id);
     const first = review('Costing', 'Alice Planner', 6, 'First Web Crawled review');
-    const second = review('Sales', 'CRM Manager', 9, 'Second Web Crawled review');
+    const second = review('Sales', 'Alice Planner', 9, 'Second Web Crawled review');
 
     await test.step('Save two reviews for different departments and managers', async () => {
       await lq.submitReview(first);

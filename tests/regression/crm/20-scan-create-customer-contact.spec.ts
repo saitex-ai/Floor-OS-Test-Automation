@@ -247,6 +247,7 @@ test.describe('CRM - Scan & Create Customer/Contact (Floor OS Assistant)', () =>
   test('TC:8 Verify the Created Customer Has Stage Lead and Status Active', async ({
     scanCreatePage,
     customerDetailPage,
+    crmNotifications,
   }, testInfo) => {
     await allure.tms('https://app.clickup.com/t/z941abzcxb', 'TC:8 (ClickUp)');
     needsCompletedSave();
@@ -255,6 +256,7 @@ test.describe('CRM - Scan & Create Customer/Contact (Floor OS Assistant)', () =>
     await scanCreatePage.openFromCustomersList();
     await scanCreatePage.scanToReview(card);
     await scanCreatePage.reviewAndSave();
+    const mark = await crmNotifications.mark();
     await scanCreatePage.save();
     await scanCreatePage.expectCreatedDialog();
     // Creation Method isn't shown anywhere on the Customer screen (the
@@ -267,10 +269,11 @@ test.describe('CRM - Scan & Create Customer/Contact (Floor OS Assistant)', () =>
       await customerDetailPage.expectStatus('Active');
     });
 
-    test.info().annotations.push({
-      type: 'not checked',
-      description:
-        'Manager notifications: other users’ notification bells are not reachable from this session.',
+    // Since the 2026-12-08 build CRM notifies only on Marked Trend comment
+    // mentions and Manager's review mentions, so creating a Customer and
+    // Contact from a scan sends no in-app or email notification.
+    await test.step('No in-app or email notification is sent', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
     });
   });
 

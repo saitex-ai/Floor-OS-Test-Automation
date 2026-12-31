@@ -132,12 +132,18 @@ test.describe('CRM - View Logged Communications', () => {
 
   test('TC-5 Verify system notification display upon receiving an incoming email', async () => {
     await allure.tms('https://app.clickup.com/t/z941abtahr', 'TC-5 (ClickUp)');
-    test.skip(true, 'Marked skip in ClickUp');
+    test.skip(
+      true,
+      'Marked skip in ClickUp. CRM sends no notification for an incoming customer email since 2026-12-08: only Marked Trend comment mentions and Manager’s review mentions notify.',
+    );
   });
 
   test('TC-6 Verify notification click redirection to Outlook', async () => {
     await allure.tms('https://app.clickup.com/t/z941abtaht', 'TC-6 (ClickUp)');
-    test.skip(true, 'Marked skip in ClickUp');
+    test.skip(
+      true,
+      'Marked skip in ClickUp. CRM sends no notification for an incoming customer email since 2026-12-08 (only Marked Trend comment mentions and Manager’s review mentions notify), so there is no notification to click.',
+    );
   });
 
   test('TC-7 Verify Cancel action on New Email modal', async ({

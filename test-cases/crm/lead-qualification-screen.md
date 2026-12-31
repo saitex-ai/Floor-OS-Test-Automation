@@ -18,14 +18,14 @@
 
 ## Test cases
 
-| #    | Test case                                                        | Steps                                                                                                    | Expected result                                                                                                   | ClickUp                                      | Automated                | Verified locally |
-| ---- | ------------------------------------------------------------------| ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | --------------------------------------------- | -------------------------- | ------------------ |
-| TC:1 | Verify successful saving and updating of a Department Review       | 1. Save a department review.<br>2. Edit that same review via its row's "Edit review" button.             | The review persists as a row; editing updates it in place — exactly one review per department, no duplicate.      | [link](https://app.clickup.com/t/z941abvd70) | ✅                        | ✅ passing         |
-| TC:2 | Verify successful lead conversion by a Manager                     | 1. Save one department review.<br>2. Click Convert Lead to Qualified Lead.                               | CRM Stage flips Lead → Qualified Lead; review records stay intact (partial — see Notes).                          | [link](https://app.clickup.com/t/z941abvd72) | ✅ (partial, see Notes)  | ✅ passing         |
-| TC:3 | Verify empty state for historic-data accounts                      | 1. Open the Lead Qualification tab of a past-Lead account.<br>2. Open it for a fresh, zero-review Lead.  | A clean, explanatory empty state — not broken/blank cards (see Notes — the "historic-data account" premise is corrected). | [link](https://app.clickup.com/t/z941abvd73) | ✅ (corrected, see Notes) | ✅ passing         |
-| TC:4 | Prevent saving department review with missing fields                | 1. Leave every field blank.<br>2. Click Save.                                                            | Inline validation errors appear, blocking save and highlighting the offending fields.                              | [link](https://app.clickup.com/t/z941abvd74) | ✅                        | ✅ passing         |
-| TC:5 | Prevent lead conversion when reviews are incomplete                 | 1. Inspect the Convert bar with zero reviews.<br>2. Attempt Convert.                                     | Convert stays disabled, with a real hover tooltip explaining the requirement (corrected wording — see Notes).      | [link](https://app.clickup.com/t/z941abvd77) | ✅ (corrected, see Notes) | ✅ passing         |
-| TC:6 | Restrict conversion access for Executive role                       | 1. Log in as a seeded Executive user.<br>2. Open a Lead's Lead Qualification tab.                        | Convert is locked with an explicit Manager-only restriction note.                                                  | [link](https://app.clickup.com/t/z941abvjym) | ✅                        | ✅ passing         |
+| #    | Test case                                                    | Steps                                                                                                   | Expected result                                                                                                           | ClickUp                                      | Automated                 | Verified locally |
+| ---- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- | ------------------------- | ---------------- |
+| TC:1 | Verify successful saving and updating of a Department Review | 1. Save a department review.<br>2. Edit that same review via its row's "Edit review" button.            | The review persists as a row; editing updates it in place — exactly one review per department, no duplicate.              | [link](https://app.clickup.com/t/z941abvd70) | ✅                        | ✅ passing       |
+| TC:2 | Verify successful lead conversion by a Manager               | 1. Save one department review.<br>2. Click Convert Lead to Qualified Lead.                              | CRM Stage flips Lead → Qualified Lead; review records stay intact (partial — see Notes).                                  | [link](https://app.clickup.com/t/z941abvd72) | ✅ (partial, see Notes)   | ✅ passing       |
+| TC:3 | Verify empty state for historic-data accounts                | 1. Open the Lead Qualification tab of a past-Lead account.<br>2. Open it for a fresh, zero-review Lead. | A clean, explanatory empty state — not broken/blank cards (see Notes — the "historic-data account" premise is corrected). | [link](https://app.clickup.com/t/z941abvd73) | ✅ (corrected, see Notes) | ✅ passing       |
+| TC:4 | Prevent saving department review with missing fields         | 1. Leave every field blank.<br>2. Click Save.                                                           | Inline validation errors appear, blocking save and highlighting the offending fields.                                     | [link](https://app.clickup.com/t/z941abvd74) | ✅                        | ✅ passing       |
+| TC:5 | Prevent lead conversion when reviews are incomplete          | 1. Inspect the Convert bar with zero reviews.<br>2. Attempt Convert.                                    | Convert stays disabled, with a real hover tooltip explaining the requirement (corrected wording — see Notes).             | [link](https://app.clickup.com/t/z941abvd77) | ✅ (corrected, see Notes) | ✅ passing       |
+| TC:6 | Restrict conversion access for Executive role                | 1. Log in as a seeded Executive user.<br>2. Open a Lead's Lead Qualification tab.                       | Convert is locked with an explicit Manager-only restriction note.                                                         | [link](https://app.clickup.com/t/z941abvjym) | ✅                        | ✅ passing       |
 
 All 6 TCs confirmed passing for real, against a live `tilt up` local stack (2026-09-25).
 
@@ -57,8 +57,8 @@ All 6 TCs confirmed passing for real, against a live `tilt up` local stack (2026
 - **TC:6 (Executive role):** the Convert button doesn't render at all for
   the seeded Executive user (`fayaz.ahmad`, via `CRM_EXECUTIVE_USER_LOCAL`/
   `CRM_EXECUTIVE_PASSWORD_LOCAL` in `.env`) — replaced by explicit text:
-  *"Conversion is limited to Managers. You can read the dossier and add
-  reviews, but not convert this lead."* Verified with a genuinely fresh,
+  _"Conversion is limited to Managers. You can read the dossier and add
+  reviews, but not convert this lead."_ Verified with a genuinely fresh,
   unauthenticated browser context logged in as that second identity (same
   pattern as `smoke-recent.spec.ts`'s "Login functionality" test), not
   the default cached Manager-ish session.
@@ -81,3 +81,11 @@ Before trusting a pass/fail from `26-lead-qualification-screen.spec.ts` on
 a different environment, re-confirm the Executive test identity still
 exists and update this note the same way `create-contact.md` and
 `create-customer.md` were updated after their own first live runs.
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                                                        |
+| ---- | ----------------------------------------------------------------------------------------------------- |
+| TC:2 | A review that mentions nobody, and the conversion to Qualified Lead, send no notification (new step). |

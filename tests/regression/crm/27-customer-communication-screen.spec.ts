@@ -1,5 +1,6 @@
 import * as allure from 'allure-js-commons';
 import { test, expect } from '../../../src/fixtures/crm.fixtures';
+import type { NotificationMark } from '../../../src/pages/crm/crm-notifications.page';
 
 /**
  * CRM — Customer Communication screen (Sprint 4).
@@ -53,7 +54,7 @@ test.describe('CRM - Customer Communication screen', () => {
       referredBy: 'Jordan Smith',
       crmStage: 'Lead',
     });
-    await createCustomerPage.addBusinessProcessWithAssignee('Cutting', 'Anjali Krishnakumar');
+    // Departments & Assignees were removed from Create Customer on dev.
     await createCustomerPage.save();
     if (await createCustomerPage.locators.duplicateWarningModal.isVisible().catch(() => false)) {
       await createCustomerPage.locators.saveAnywayButton.click();
@@ -128,6 +129,7 @@ test.describe('CRM - Customer Communication screen', () => {
     createCustomerPage,
     customerCommunicationPage,
     page,
+    crmNotifications,
   }) => {
     await allure.tms('https://app.clickup.com/t/z941abvzve', 'TC:3 (ClickUp)');
 
@@ -146,6 +148,7 @@ test.describe('CRM - Customer Communication screen', () => {
     });
     await page.waitForTimeout(600);
 
+    let mark: NotificationMark = new Set();
     await test.step('Click the logged communication and open its full detail view', async () => {
       await customerCommunicationPage.openLoggedCommunicationDetail(title);
       await expect(page.getByText(title, { exact: true }).first()).toBeVisible();
@@ -165,7 +168,15 @@ test.describe('CRM - Customer Communication screen', () => {
       await customerCommunicationPage.openLoggedCommunicationDetail(title);
       await customerCommunicationPage.logCommunication.notifyInternally();
       await customerCommunicationPage.logCommunication.selectNotifyManager('Alice Planner');
+      mark = await crmNotifications.mark();
       await customerCommunicationPage.logCommunication.sendNotification();
+    });
+
+    // Since the 2026-12-08 build CRM notifies only on Marked Trend comment
+    // mentions and Manager's review mentions: the send still toasts, but
+    // Alice (the recipient and the signed-in user) gets nothing.
+    await test.step('No in-app or email notification is delivered', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
     });
 
     // NOTE (confirmed, see class doc): no dedicated audit/history UI

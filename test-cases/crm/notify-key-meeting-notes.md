@@ -91,3 +91,16 @@ way to arrange a zero-recipient Customer before they can move past
 ## Update 2026-10-15 — real Notify Internally sends
 
 Managers and Executives are now seeded on Dev, so TC:3 (manual re-trigger) and TC:4 (audit history) send a real **Notify Internally** to a Manager (toast "Notifications sent — <name>"; TC:3 sends it twice). They previously used "Notify the Customer", which is now an Outlook hand-off rather than a dispatch — see the update in [`generate-key-meeting-notes.md`](generate-key-meeting-notes.md). Both pass on Dev, and TC:4 confirms the notification event appears in the audit history.
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                                                                      |
+| ---- | ------------------------------------------------------------------------------------------------------------------- |
+| TC:1 | Creating Key Meeting Notes sends no in-app or email notification.                                                   |
+| TC:2 | Skipped: there is no notification deep link to follow.                                                              |
+| TC:3 | "Notify Internally" sent twice to Alice Planner (the signed-in user); no notification is delivered for either send. |
+| TC:4 | Skipped: there is no notification dispatch to audit.                                                                |
+| TC:5 | Skipped: no notification, so no "no recipients" state to warn about.                                                |
+| TC:6 | Skipped: there is no notification deep link to secure.                                                              |

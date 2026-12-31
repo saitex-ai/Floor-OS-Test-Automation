@@ -17,3 +17,11 @@
 ## Notes for whoever picks this up next
 
 Confirmed against dev on 2026-09-16 — TC:2's "Reason for Activation" is indeed a multi-select, as documented. TC:5's audit-log/notification assertions weren't verifiable from the UI alone (no notifications panel found), so that test scopes down to the status-badge change only.
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                         |
+| ---- | ---------------------------------------------------------------------- |
+| TC:5 | Activating a Customer sends no notification to the Manager (new step). |

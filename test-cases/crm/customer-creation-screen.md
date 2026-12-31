@@ -21,3 +21,11 @@
 ## Notes for whoever picks this up next
 
 Built as `customer-creation-screen.spec.ts` (2026-09-16), reusing `CreateCustomerPage` — per a later team decision, all 9 cases got their own file rather than folding the 3 new ones into `create-customer.spec.ts`. TC:6 (Customer Code immutability) and TC:8 (audit/notifications) are `test.fixme()`'d pending a `CustomerDetailPage` and a confirmed audit view, respectively.
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                                                                          |
+| ---- | ----------------------------------------------------------------------------------------------------------------------- |
+| TC:8 | Saving a new Customer sends no in-app or email notification (was `test.fixme`). The audit entry is still not checkable. |

@@ -37,7 +37,9 @@ import type {
  * list's row-select "Delete", Seasons from Edit Season → Delete).
  * An order the test failed to save is skipped (nothing to delete).
  * Failures there are logged and annotated, never fail the test. The CRM
- * Customers themselves, and the conversion notifications/emails, stay.
+ * Customers themselves stay. (Since 2026-12-08 a conversion sends no
+ * notification: CRM notifies only on Marked Trend comment mentions and
+ * Manager's review mentions.)
  */
 
 /** What a test created on shared dev, for the teardown to delete again. */
@@ -329,11 +331,8 @@ test.describe('CRM - Prospect to Customer Conversion', () => {
       await prospectToCustomerConversionPage.expectUpdatedBy('system:sales-order');
     });
 
-    await test.step(`System notification: one "converted from Prospect to Customer" alert naming ${orderNo}`, async () => {
-      await prospectToCustomerConversionPage.expectSingleConversionNotification(
-        prospect.id,
-        orderNo,
-      );
+    await test.step(`No conversion notification for ${orderNo} (CRM notifies only on mentions since 2026-12-08)`, async () => {
+      await prospectToCustomerConversionPage.expectNoConversionNotification(prospect.id);
     });
 
     // BUG: the TC expects an Audit History log entry for the stage change
@@ -344,12 +343,6 @@ test.describe('CRM - Prospect to Customer Conversion', () => {
     await test.step('BUG: Customer Details has no Audit History view to show the Prospect -> Customer entry', async () => {
       await prospectToCustomerConversionPage.openCustomerDetail(prospect.id);
       await prospectToCustomerConversionPage.expectNoAuditHistoryView();
-    });
-
-    test.info().annotations.push({
-      type: 'not verified',
-      description:
-        'The email half of the stakeholder notification is not checked: this framework has no mailbox fixture.',
     });
   });
 
@@ -376,11 +369,8 @@ test.describe('CRM - Prospect to Customer Conversion', () => {
     );
     const firstOrderNo = await placeOrder(salesOrderPage, createdRecords, prospect, 'SMS', 'first');
     await expectStageOnDetails(prospectToCustomerConversionPage, prospect, 'Customer');
-    await test.step(`Conversion notification for ${firstOrderNo} arrived`, async () => {
-      await prospectToCustomerConversionPage.expectSingleConversionNotification(
-        prospect.id,
-        firstOrderNo,
-      );
+    await test.step(`No conversion notification for the first order ${firstOrderNo}`, async () => {
+      await prospectToCustomerConversionPage.expectNoConversionNotification(prospect.id);
     });
 
     const secondOrderNo = await placeOrder(
@@ -393,11 +383,7 @@ test.describe('CRM - Prospect to Customer Conversion', () => {
 
     await expectStageOnDetails(prospectToCustomerConversionPage, prospect, 'Customer');
     await test.step(`No new conversion notification for the second order ${secondOrderNo}`, async () => {
-      await prospectToCustomerConversionPage.expectNoRepeatConversionNotification(
-        prospect.id,
-        firstOrderNo,
-        secondOrderNo,
-      );
+      await prospectToCustomerConversionPage.expectNoConversionNotification(prospect.id);
     });
   });
 
@@ -441,12 +427,8 @@ test.describe('CRM - Prospect to Customer Conversion', () => {
     );
 
     await expectStageOnDetails(prospectToCustomerConversionPage, prospect, 'Customer');
-    await test.step(`No stage-change notification for the Bulk order ${bulkOrderNo}`, async () => {
-      await prospectToCustomerConversionPage.expectNoRepeatConversionNotification(
-        prospect.id,
-        sampleOrderNo,
-        bulkOrderNo,
-      );
+    await test.step(`No notification for the Sample order ${sampleOrderNo} or the Bulk order ${bulkOrderNo}`, async () => {
+      await prospectToCustomerConversionPage.expectNoConversionNotification(prospect.id);
     });
     await ordersTileNotYetImplemented(bizDocPage, prospect);
   });
@@ -485,12 +467,8 @@ test.describe('CRM - Prospect to Customer Conversion', () => {
     );
 
     await expectStageOnDetails(prospectToCustomerConversionPage, prospect, 'Customer');
-    await test.step(`No stage-change notification for the Sample order ${sampleOrderNo}`, async () => {
-      await prospectToCustomerConversionPage.expectNoRepeatConversionNotification(
-        prospect.id,
-        bulkOrderNo,
-        sampleOrderNo,
-      );
+    await test.step(`No notification for the Bulk order ${bulkOrderNo} or the Sample order ${sampleOrderNo}`, async () => {
+      await prospectToCustomerConversionPage.expectNoConversionNotification(prospect.id);
     });
     await ordersTileNotYetImplemented(bizDocPage, prospect);
   });
@@ -520,11 +498,8 @@ test.describe('CRM - Prospect to Customer Conversion', () => {
     const orderNo = await placeOrder(salesOrderPage, createdRecords, prospect, 'BULK', 'first');
 
     await expectStageOnDetails(prospectToCustomerConversionPage, prospect, 'Customer');
-    await test.step(`Conversion notification names the Bulk order ${orderNo}`, async () => {
-      await prospectToCustomerConversionPage.expectSingleConversionNotification(
-        prospect.id,
-        orderNo,
-      );
+    await test.step(`No conversion notification for the Bulk order ${orderNo}`, async () => {
+      await prospectToCustomerConversionPage.expectNoConversionNotification(prospect.id);
     });
     await ordersTileNotYetImplemented(bizDocPage, prospect);
   });

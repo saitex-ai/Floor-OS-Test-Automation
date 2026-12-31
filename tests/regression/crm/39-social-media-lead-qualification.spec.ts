@@ -499,7 +499,7 @@ test.describe('CRM - [Origin Type = Social Media Post] Lead Qualification', () =
       7,
       'Social Media Post lead review — denim wash fit.',
     );
-    const second = review('Fabric Mill', 'CRM Manager', 8, 'Second Social Media Post review');
+    const second = review('Fabric Mill', 'Alice Planner', 8, 'Second Social Media Post review');
 
     await test.step('Save a review: listed with manager, department, "7 / 10", Saved timestamp; the form clears', async () => {
       await lq.submitReview(first);
@@ -653,11 +653,10 @@ test.describe('CRM - [Origin Type = Social Media Post] Lead Qualification', () =
   });
 
   test('TC:22 Verify CRM Users Are Notified When a Lead Is Created from a Social Media Post', async () => {
-    test.fixme(
+    test.skip(
       true,
-      'Needs Social Media Listening to capture a new relevant post that raises a new Social Media Post Lead; ' +
-        'a test cannot trigger a capture, and none happened on dev during the run (no "New lead captured" ' +
-        "notification on 2026-10-23). The Managers' mailbox is not reachable from the suite either.",
+      'CRM sends no notification for a Lead created from a social media post since 2026-12-08: only Marked Trend comment mentions and Manager’s review mentions notify' +
+        ' (dev used to send a "New lead captured" notification).',
     );
     await allure.tms('https://app.clickup.com/t/z941abzjh0', 'TC:22 (ClickUp)');
   });

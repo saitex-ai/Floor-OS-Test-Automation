@@ -104,3 +104,12 @@ assumption to match what's actually rendered, confirm (or replace) the
 new-tab redirect proxy, and update this note the same way
 `log-a-communication.md` and `create-customer.md` were updated after their
 own first live runs.
+
+## Update 2026-12-09 — CRM notification rule
+
+Since the 2026-12-08 dev build CRM sends an in-app and an email notification **only** when a user is @mentioned in a comment on a Marked Trend, or in a Manager's review on Lead Qualification (see [crm-mention-notifications.md](crm-mention-notifications.md)). Every other CRM action sends none, so the automation now checks that **no** notification is sent where this story expected one. The check reads the signed-in user's notification feed (the notification service's API, which also lists the email recipients) after the action.
+
+| #    | Automation now                                                             |
+| ---- | -------------------------------------------------------------------------- |
+| TC-5 | Skip reason updated: an incoming customer email sends no CRM notification. |
+| TC-6 | Skip reason updated: there is no notification to click.                    |

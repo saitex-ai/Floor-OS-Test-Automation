@@ -224,6 +224,7 @@ test.describe('CRM - Generate Key Meeting Notes', () => {
     createCustomerPage,
     keyMeetingNotesPage,
     page,
+    crmNotifications,
   }) => {
     await allure.tms('https://app.clickup.com/t/z941abtabg', 'TC:7 (ClickUp)');
     // Real AI generation against a local model — confirmed 6-10s+ per call,
@@ -239,14 +240,22 @@ test.describe('CRM - Generate Key Meeting Notes', () => {
       await keyMeetingNotesPage.generateDraft();
     });
 
-    // Confirmed live (2026-10-15): both Notify actions now really send.
-    // Managers/Executives are seeded on dev, and "Notify the Customer" was
-    // changed into an Outlook hand-off with a required To picker.
-    await test.step('"Notify Internally": a recipient is required, then it sends to the picked Manager', async () => {
+    // "Notify the Customer" is an Outlook hand-off with a required To
+    // picker (confirmed live 2026-10-15). "Notify Internally" still toasts
+    // "Notifications sent — <name>", but since the 2026-12-08 build CRM
+    // notifies only on Marked Trend comment mentions and Manager's review
+    // mentions, so nothing is delivered. Alice (the signed-in user) is the
+    // recipient, so her own feed shows whether anything arrives.
+    const mark = await crmNotifications.mark();
+    await test.step('"Notify Internally": a recipient is required, then it is sent to the picked Manager', async () => {
       await keyMeetingNotesPage.notifyInternally();
       await keyMeetingNotesPage.expectInternalRecipientRequired();
       await keyMeetingNotesPage.closeNotifyDialog();
-      await keyMeetingNotesPage.sendInternalNotificationTo('CRM Manager');
+      await keyMeetingNotesPage.sendInternalNotificationTo('Alice Planner');
+    });
+
+    await test.step('"Notify Internally" delivers no in-app or email notification', async () => {
+      await crmNotifications.expectNoCrmNotificationSince(mark);
     });
 
     await test.step('"Notify the Customer": a To address is required, then it hands off to Outlook', async () => {
