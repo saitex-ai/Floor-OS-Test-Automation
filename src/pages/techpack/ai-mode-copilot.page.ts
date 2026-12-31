@@ -113,6 +113,8 @@ export class AiModeCopilotPage extends BasePage {
     await this.locators.addFilesButton.click();
     await this.locators.createVisualizeMenuItem.click();
     await expect(this.locators.openMenu).toContainText('On-model shots for');
+    // Read the list only once it has loaded, or an empty "Loading tech packs…" skips TC:18.
+    await expect(this.locators.loadingTechpacksMenuItem).toHaveCount(0, { timeout: 30_000 });
     return (await this.locators.enabledMenuItems.allInnerTexts()).map((t) =>
       t.replace(/\s+/g, ' ').trim(),
     );
@@ -246,9 +248,14 @@ export class AiModeCopilotPage extends BasePage {
     return (await tag.count()) ? (await tag.innerText()).trim() : '';
   }
 
-  /** Opens a Review details picker and returns its options' texts, then closes it. */
-  async cardPickerOptions(label: string): Promise<string[]> {
+  /**
+   * Opens a Review details picker and returns its options' texts, then closes
+   * it. A picker lists at most 100 options (ACME Apparel has 119 seasons on
+   * dev), so pass `search` to type into its search box first.
+   */
+  async cardPickerOptions(label: string, search?: string): Promise<string[]> {
     await this.locators.cardField(label).click();
+    if (search) await this.page.keyboard.type(search);
     await this.locators.pickerOptions
       .first()
       .waitFor({ state: 'visible', timeout: 20_000 })

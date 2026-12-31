@@ -209,11 +209,16 @@ export class TechpackLocators {
     return this.filterDialog.getByRole('region', { name });
   }
 
-  /** The Show/Hide toggle of a "Filter" dialog section. Only one section is open at a time. */
+  /**
+   * The Show/Hide toggle of a "Filter" dialog section, e.g. "General Information Hide" (the section
+   * title and Show/Hide are one button since the 2026-12-01 build). Only one section is open at a time.
+   */
   filterSectionToggle(
     name: 'General Information' | 'Garment Specifications' | 'System Info',
   ): Locator {
-    return this.filterSection(name).getByRole('button', { name: /^(Show|Hide)$/ });
+    return this.filterSection(name).getByRole('button', {
+      name: new RegExp(`^${name} (Show|Hide)$`),
+    });
   }
 
   /**
